@@ -22,6 +22,7 @@ make regress    # lint + unit tests + all programs with 6 wait-state settings (3
 | `make test`       | all three program suites with the settings in `CONFIGS` (default `0_0 2_3`) |
 | `make sweep`      | all programs with wait states `0_0 1_0 0_1 1_1 2_3 3_1` (imem_dmem) |
 | `make lint`       | `verilator --lint-only -Wall` on the RTL |
+| `make verilator`  | all programs on Verilator builds (second simulator) |
 | `make run PROG=<hex>`  | one program, prints every register write and the hazard counters |
 | `make wave PROG=<hex>` | one program, writes `build/wave.vcd` |
 
@@ -138,6 +139,13 @@ Hazard coverage (summed over all runs):
 
 All 396 runs passed.
 ```
+
+### Second simulator
+
+`make verilator` builds the same `tb_top` with Verilator and runs all programs on it. All 132
+runs pass, and every program takes exactly the same number of cycles on Verilator and on Icarus
+(checked for all 66 programs with 0/0 and 2/3 wait states). Two independent simulators agreeing on
+every cycle count makes simulator-specific behavior very unlikely.
 
 ## 3. Checking the tests themselves (mutation check)
 

@@ -207,4 +207,6 @@ things on the two ports.
 - While the pipeline is frozen for one memory, a request the other memory already finished is sent
   again. This is fine for RAM but not for I/O with side effects (see [memory_interface.md](memory_interface.md)).
 - The memory models read combinationally, which is fine for simulation but would need a change for
-  FPGA block RAM.
+  FPGA block RAM. The core itself synthesizes cleanly (see
+  [simulation_and_implementation.md](simulation_and_implementation.md)); no place and route was done,
+  so the maximum clock frequency is not known yet.

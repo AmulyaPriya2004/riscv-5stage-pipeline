@@ -15,30 +15,24 @@
 #   make run  PROG=tests/directed/hex/fib_test.hex   print every register write
 #   make wave PROG=tests/directed/hex/fib_test.hex   dump build/wave.vcd
 #
+# Second simulator (needs Verilator 5):
+#   make verilator          all programs on Verilator builds
+#
+# Synthesis (needs Yosys with the slang frontend, e.g. pip install yowasp-yosys):
+#   make synth              generic gate-level synthesis of riscv_core + statistics
+#   make synth-xilinx       mapping to Xilinx 7-series LUTs / flip-flops
+#
 # Rebuilding the programs (needs a RISC-V GCC):
 #   make hex                directed tests
 #   make compliance-hex RISCV_TESTS=/path/to/riscv-tests
 #   make random-hex SEEDS="1 2 3"
 
-RTL = rtl/riscv_pkg.sv \
-      rtl/pc_reg.sv \
-      rtl/if_id_reg.sv \
-      rtl/control.sv \
-      rtl/regfile.sv \
-      rtl/imm_gen.sv \
-      rtl/branch_unit.sv \
-      rtl/hazard_unit.sv \
-      rtl/id_ex_reg.sv \
-      rtl/alu_control.sv \
-      rtl/alu.sv \
-      rtl/forwarding_unit.sv \
-      rtl/ex_mem_reg.sv \
-      rtl/load_store_unit.sv \
-      rtl/mem_wb_reg.sv \
-      rtl/riscv_core.sv \
-      rtl/instr_mem.sv \
-      rtl/data_mem.sv \
-      rtl/riscv_top.sv
+# RTL files in compile order (the package first). The same list is used by
+# iverilog -c rtl/files.f and verilator -f rtl/files.f.
+RTL = $(shell cat rtl/files.f)
+
+# the core without the memory models (what you would put on an FPGA / chip)
+CORE_RTL = $(filter-out rtl/instr_mem.sv rtl/data_mem.sv rtl/riscv_top.sv,$(RTL))
 
 UNIT_TESTS = tb_alu tb_alu_control tb_control tb_imm_gen tb_branch_unit \
              tb_forwarding_unit tb_hazard_unit tb_load_store_unit tb_regfile \
@@ -62,18 +56,20 @@ SWEEP_CONFIGS  = 0_0 1_0 0_1 1_1 2_3 3_1
 IVERILOG = iverilog -g2012
 VVP      = vvp -n
 RUN      = python3 scripts/run_tests.py
+VERILATOR = verilator
+YOSYS    ?= yowasp-yosys
 
 CROSS      ?= riscv64-unknown-elf-
 CC          = $(CROSS)gcc
 OBJCOPY     = $(CROSS)objcopy
 OBJDUMP     = $(CROSS)objdump
 CFLAGS      = -march=rv32i -mabi=ilp32 -nostdlib -nostartfiles -T tests/link.ld
-RISCV_TESTS ?= ../../cva6/tmp/riscv-tests
+RISCV_TESTS ?= riscv-tests
 
 PROG ?= tests/directed/hex/fib_test.hex
 
 .PHONY: all unit directed compliance random test sweep regress lint run wave \
-        hex compliance-hex random-hex clean
+        verilator synth synth-xilinx hex compliance-hex random-hex clean
 .SECONDARY:
 
 all: unit test
@@ -122,7 +118,32 @@ sweep: $(addprefix build/sim_w,$(SWEEP_CONFIGS))
 regress: lint unit sweep
 
 lint:
-	verilator --lint-only -Wall --top-module riscv_top $(RTL)
+	$(VERILATOR) --lint-only -Wall --top-module riscv_top $(RTL)
+
+# ------------------------------------------------------------ Verilator
+
+# build/vsim_w2_3 = Verilator build with imem 2 / dmem 3 wait states
+build/vsim_w%: $(RTL) tb/tb_top.sv | build
+	$(VERILATOR) --binary --timing -j 0 -Wno-fatal -Wno-lint -Wno-style --top-module tb_top \
+		-GIMEM_WAIT=$(word 1,$(subst _, ,$*)) -GDMEM_WAIT=$(word 2,$(subst _, ,$*)) \
+		--Mdir build/verilator_w$* -o ../vsim_w$* $(RTL) tb/tb_top.sv > build/verilator_w$*.log
+
+verilator: $(addprefix build/vsim_w,$(CONFIGS))
+	$(RUN) $(addprefix --sim ,$^) tests/directed/hex tests/riscv-tests/hex tests/random/hex
+
+# ------------------------------------------------------------ synthesis
+
+synth: | build
+	$(YOSYS) -q -l build/synth.log -p "read_slang --threads 1 $(CORE_RTL) --top riscv_core; \
+		synth -top riscv_core -flatten; check -assert; tee -o build/synth_stat.txt stat"
+	@grep -E "cells|DFF|wire bits" build/synth_stat.txt
+	@echo "Full report: build/synth_stat.txt"
+
+synth-xilinx: | build
+	$(YOSYS) -q -l build/synth_xilinx.log -p "read_slang --threads 1 $(CORE_RTL) --top riscv_core; \
+		synth_xilinx -top riscv_core -flatten; tee -o build/synth_xilinx_stat.txt stat"
+	@grep -E "cells|LUT|FD|CARRY|MUXF" build/synth_xilinx_stat.txt
+	@echo "Full report: build/synth_xilinx_stat.txt"
 
 run: build/sim_w0_0
 	$(VVP) build/sim_w0_0 +HEX=$(PROG) +TRACE +STATS \

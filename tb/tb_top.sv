@@ -62,8 +62,10 @@ module tb_top;
     if ($value$plusargs("DHEX=%s", data_file))
       $readmemh(data_file, dut.u_dmem.mem);
 
+    // release reset on a falling edge, away from the rising edge the design uses
     repeat (3) @(posedge clk);
-    rst <= 1'b0;
+    @(negedge clk);
+    rst = 1'b0;
   end
 
   // ---------------- hazard counters (functional coverage) ----------------

@@ -105,6 +105,26 @@ bugs were caught.
 - Diagrams are SVG files drawn by `docs/diagrams/make_diagrams.py`, one color per pipeline stage
   (IF green, ID gray, EX blue, MEM yellow, WB red), so they can be changed together with the design.
 
+## Step 5: simulation / implementation guide, synthesis, second simulator
+
+**Goal:** explain how to simulate and implement the core, and check the "implement" part for real.
+
+- New guide `docs/simulation_and_implementation.md`: tools, running tests, waveforms, writing a
+  program, debugging a failure, Verilator, synthesis, FPGA steps.
+- Synthesis with Yosys (`make synth`, `make synth-xilinx`, using `yowasp-yosys`). The normal Yosys
+  reader rejects `import riscv_pkg::*;` inside a module (and in the module header too), so the flow
+  uses the slang frontend (`read_slang --threads 1`). No RTL change was needed. Result: no latches,
+  `check -assert` passes, about 2,270 LUTs and 1,432 flip-flops on Xilinx 7-series.
+- Verilator as a second simulator (`make verilator`). The runner now runs both Icarus and Verilator
+  builds. All 132 runs pass with exactly the same cycle counts as Icarus.
+- `tb_top` releases reset with a blocking assignment on a falling edge (Verilator warned about a
+  non-blocking assignment in an `initial` block). Cycle counts did not change.
+- Testing the guide found a wrong command: `rtl/*.sv` compiles in alphabetical order, before the
+  package. Added `rtl/files.f` with the compile order; the Makefile, Icarus (`-c`) and Verilator
+  (`-f`) all use it.
+- The default `RISCV_TESTS` path in the Makefile pointed to a folder on the development machine. It
+  is now `riscv-tests` (a clone next to the Makefile), as described in `tests/riscv-tests/README.md`.
+
 ## Ideas for later
 
 - Exceptions and a few CSRs (`mcause`, `mepc`, `mtvec`) to run the standard riscv-tests environment.

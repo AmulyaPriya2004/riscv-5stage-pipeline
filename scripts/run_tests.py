@@ -7,6 +7,9 @@
 # exists it is loaded into data memory. The hazard counters printed by the
 # testbench (+STATS) are added up over all runs, so you can see that every
 # forwarding path, stall and flush was really used.
+#
+# A simulator can be an Icarus build (run with vvp) or a Verilator binary
+# (run directly).
 
 import argparse
 import glob
@@ -41,7 +44,9 @@ def find_programs(paths):
 
 
 def run_one(sim, program):
-    cmd = ["vvp", "-n", sim, f"+HEX={program}", "+STATS"]
+    with open(sim, "rb") as f:
+        is_vvp = f.read(2) == b"#!"         # Icarus output starts with "#! .../vvp"
+    cmd = (["vvp", "-n", sim] if is_vvp else [sim]) + [f"+HEX={program}", "+STATS"]
     data = program[:-len(".hex")] + ".data.hex"
     if os.path.exists(data):
         cmd.append(f"+DHEX={data}")

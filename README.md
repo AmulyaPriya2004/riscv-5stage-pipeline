@@ -38,6 +38,7 @@ and `auipc`. `fence`, `ecall`, `ebreak` and CSR instructions decode as `nop`.
 
 | Page | Contents |
 |------|----------|
+| [How to simulate and implement](docs/simulation_and_implementation.md) | tools, running tests, waveforms, your own programs, Verilator, synthesis / FPGA |
 | [Architecture](docs/architecture.md) | stages, every module and its ports, control signals, naming rules, memory map |
 | [Hazards](docs/hazards.md) | forwarding, stalls, flush and memory freeze, with cycle-by-cycle diagrams |
 | [Memory interface](docs/memory_interface.md) | request / ready handshake, timing, byte lanes |
@@ -47,7 +48,7 @@ and `auipc`. `fence`, `ecall`, `ebreak` and CSR instructions decode as `nop`.
 ## Quick start
 
 You need [Icarus Verilog](https://steveicarus.github.io/iverilog/) 11 or newer and Python 3.
-Verilator is optional (lint only). All test programs are already built, a RISC-V GCC is only needed
+Verilator (lint, second simulator) and Yosys (synthesis) are optional. All test programs are already built, a RISC-V GCC is only needed
 to rebuild them.
 
 ```sh
@@ -55,7 +56,11 @@ make            # unit tests + all programs
 make regress    # lint + unit tests + all programs with 6 wait-state settings
 make run PROG=tests/directed/hex/fib_test.hex    # one program with a register-write trace
 make wave PROG=tests/directed/hex/fib_test.hex   # waveform in build/wave.vcd
+make verilator  # all programs on Verilator as a second simulator
+make synth      # Yosys synthesis of the core (pip install yowasp-yosys)
 ```
+
+Step-by-step instructions are in [docs/simulation_and_implementation.md](docs/simulation_and_implementation.md).
 
 Result of `make regress`:
 
@@ -65,11 +70,13 @@ Result of `make regress`:
 | Unit | 11 testbenches, about 55,000 checks | all pass |
 | Programs | 8 directed + 38 rv32ui compliance + 20 random, each with 6 wait-state settings | 396 / 396 pass |
 | Mutation check | 12 bugs put into the RTL on purpose | all caught |
+| Second simulator | all programs on Verilator, 2 wait-state settings | 132 / 132 pass, same cycle counts as Icarus |
+| Synthesis (Yosys) | `riscv_core`, Xilinx 7-series mapping | about 2,270 LUTs, 1,432 flip-flops, no latches |
 
 ## Project layout
 
 ```
-rtl/                  the design (one module per file), see docs/architecture.md
+rtl/                  the design (one module per file), rtl/files.f = compile order
 tb/tb_top.sv          system testbench: runs a program, protocol and x0 checkers, hazard counters
 tb/unit/              one unit testbench per RTL module
 tests/directed/       hand-written assembly tests (hex/ = built programs)
