@@ -10,6 +10,10 @@
 #
 # A simulator can be an Icarus build (run with vvp) or a Verilator binary
 # (run directly).
+#
+# If a program has an expected-output file (<name>.expected next to the hex
+# folder, used by the C programs), every line in it must appear in the
+# simulator output exactly as often as in the file.
 
 import argparse
 import glob
@@ -58,6 +62,14 @@ def run_one(sim, program):
     result = next((l for l in out.splitlines() if l.startswith(("PASS", "FAIL"))), None)
     if result is None:
         result = f"FAIL  {program}  (simulator gave no result)"
+    expected = os.path.join(os.path.dirname(os.path.dirname(program)),
+                            os.path.basename(program)[:-len(".hex")] + ".expected")
+    if os.path.exists(expected) and result.startswith("PASS"):
+        lines = out.splitlines()
+        want = open(expected).read().splitlines()
+        wrong = [w for w in set(want) if lines.count(w) != want.count(w)]
+        if wrong:
+            result = result.replace("PASS", "FAIL", 1) + f"  [output differs: {wrong[0]!r}]"
     checker_errors = sum(1 for l in out.splitlines() if l.startswith("ERROR"))
     if checker_errors:
         result = result.replace("PASS", "FAIL", 1) + f"  [{checker_errors} checker errors]"

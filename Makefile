@@ -15,6 +15,11 @@
 #   make run  PROG=tests/directed/hex/fib_test.hex   print every register write
 #   make wave PROG=tests/directed/hex/fib_test.hex   dump build/wave.vcd
 #
+# C programs (prints go to the simulator window):
+#   make hello              run Hello World written in C
+#   make c                  run all C programs (output is checked)
+#   make c-hex              rebuild them (needs a RISC-V GCC)
+#
 # Second simulator (needs Verilator 5):
 #   make verilator          all programs on Verilator builds
 #
@@ -47,6 +52,8 @@ COMPLIANCE = simple add addi and andi auipc beq bge bgeu blt bltu bne jal jalr \
              lb lbu lh lhu lw lui or ori sb sh sw sll slli slt slti sltiu sltu \
              sra srai srl srli sub xor xori
 
+C_PROGS = hello c_test
+
 SEEDS ?= $(shell seq 1 20)
 
 # wait-state settings: <imem>_<dmem>
@@ -64,19 +71,21 @@ CC          = $(CROSS)gcc
 OBJCOPY     = $(CROSS)objcopy
 OBJDUMP     = $(CROSS)objdump
 CFLAGS      = -march=rv32i -mabi=ilp32 -nostdlib -nostartfiles -T tests/link.ld
+C_CFLAGS    = -march=rv32i -mabi=ilp32 -O2 -ffreestanding -nostdlib -nostartfiles -mno-relax \
+              -Wall -Wextra --param=min-pagesize=0 -T tests/c/link.ld
 RISCV_TESTS ?= riscv-tests
 
 PROG ?= tests/directed/hex/fib_test.hex
 
-.PHONY: all unit directed compliance random test sweep regress lint run wave \
-        verilator synth synth-xilinx hex compliance-hex random-hex clean
+.PHONY: all unit directed compliance random c hello test sweep regress lint run wave \
+        verilator synth synth-xilinx hex compliance-hex random-hex c-hex clean
 .SECONDARY:
 
 all: unit test
 
 # ------------------------------------------------------------ simulators
 
-build build/unit build/directed build/rt build/random:
+build build/unit build/directed build/rt build/random build/c:
 	mkdir -p $@
 
 # build/sim_w2_3 = imem 2 wait states, dmem 3 wait states
@@ -109,11 +118,19 @@ compliance: $(addprefix build/sim_w,$(CONFIGS))
 random: $(addprefix build/sim_w,$(CONFIGS))
 	$(RUN) $(addprefix --sim ,$^) tests/random/hex
 
+c: $(addprefix build/sim_w,$(CONFIGS))
+	$(RUN) $(addprefix --sim ,$^) tests/c/hex
+
+hello: build/sim_w0_0
+	@$(VVP) build/sim_w0_0 +HEX=tests/c/hex/hello.hex +DHEX=tests/c/hex/hello.data.hex | grep -v "readmemh\|finish called"
+
+SUITES = tests/directed/hex tests/riscv-tests/hex tests/random/hex tests/c/hex
+
 test: $(addprefix build/sim_w,$(CONFIGS))
-	$(RUN) $(addprefix --sim ,$^) tests/directed/hex tests/riscv-tests/hex tests/random/hex
+	$(RUN) $(addprefix --sim ,$^) $(SUITES)
 
 sweep: $(addprefix build/sim_w,$(SWEEP_CONFIGS))
-	$(RUN) $(addprefix --sim ,$^) tests/directed/hex tests/riscv-tests/hex tests/random/hex
+	$(RUN) $(addprefix --sim ,$^) $(SUITES)
 
 regress: lint unit sweep
 
@@ -129,7 +146,7 @@ build/vsim_w%: $(RTL) tb/tb_top.sv | build
 		--Mdir build/verilator_w$* -o ../vsim_w$* $(RTL) tb/tb_top.sv > build/verilator_w$*.log
 
 verilator: $(addprefix build/vsim_w,$(CONFIGS))
-	$(RUN) $(addprefix --sim ,$^) tests/directed/hex tests/riscv-tests/hex tests/random/hex
+	$(RUN) $(addprefix --sim ,$^) $(SUITES)
 
 # ------------------------------------------------------------ synthesis
 
@@ -191,6 +208,14 @@ build/random/%.elf: tests/random/%.S tests/directed/macros.h tests/link.ld | bui
 
 tests/random/hex/%.hex: build/random/%.elf
 	$(call elf2hex,$<,tests/random/hex/$*)
+
+c-hex: $(patsubst %,tests/c/hex/%.hex,$(C_PROGS))
+
+build/c/%.elf: tests/c/%.c tests/c/crt0.S tests/c/console.c tests/c/console.h tests/c/link.ld | build/c
+	$(CC) $(C_CFLAGS) -o $@ tests/c/crt0.S tests/c/console.c $< -lgcc
+
+tests/c/hex/%.hex: build/c/%.elf
+	$(call elf2hex,$<,tests/c/hex/$*)
 
 clean:
 	rm -rf build

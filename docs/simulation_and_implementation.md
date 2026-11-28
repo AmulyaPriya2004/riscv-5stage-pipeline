@@ -1,7 +1,7 @@
 # How to simulate and implement the core
 
 This guide goes from a fresh machine to running the tests, looking at waveforms, writing your own
-program, and synthesizing the core for an FPGA. All commands are run from the top folder of the
+program (assembly or C, including Hello World), and synthesizing the core for an FPGA. All commands are run from the top folder of the
 repository.
 
 ## 1. Install the tools
@@ -12,7 +12,7 @@ repository.
 | Python 3 | test runner, random test generator | 3.13 |
 | GTKWave or Surfer | looking at waveforms | GTKWave 3.3.126 |
 | Verilator 5 | lint, second simulator (optional) | 5.008 |
-| RISC-V GCC (`riscv64-unknown-elf-gcc`) | rebuilding test programs (optional) | 14.2 |
+| RISC-V GCC (`riscv64-unknown-elf-gcc`) | compiling your own C / assembly programs (optional) | 14.2 |
 | Yosys with the slang frontend | synthesis (optional) | yowasp-yosys 0.71 |
 
 On Ubuntu / Debian:
@@ -50,7 +50,7 @@ tests/directed               sim_w0_0          8 / 8
 tests/directed               sim_w2_3          8 / 8
 tests/random                 sim_w0_0         20 / 20
 ...
-All 132 runs passed.
+All 136 runs passed.
 ```
 
 Other targets:
@@ -59,7 +59,8 @@ Other targets:
 |---------|--------------|------|
 | `make unit` | the 11 unit testbenches | seconds |
 | `make directed` / `make compliance` / `make random` | one program suite | about 1 s |
-| `make sweep` | all 66 programs with 6 wait-state settings | a few seconds |
+| `make hello` / `make c` | Hello World / all C programs | seconds |
+| `make sweep` | all 68 programs with 6 wait-state settings | under a minute |
 | `make regress` | lint + unit + sweep: everything | under a minute |
 | `make verilator` | all programs on Verilator builds | under a minute |
 | `make test CONFIGS="1_4 0_2"` | choose your own wait states (`<imem>_<dmem>`) | |
@@ -184,7 +185,85 @@ FAIL  tests/directed/hex/my_test.hex      check 2 failed  (imem wait 0, dmem wai
 `timeout` means the program never stored to TOHOST, usually a branch that jumped somewhere wrong.
 `checker errors` means the memory protocol checker or the x0 checker in `tb_top` found a problem.
 
-## 6. Second simulator: Verilator
+## 6. Run a C program (Hello World)
+
+```sh
+make hello
+```
+
+```
+Hello, World!
+from a 5-stage RISC-V pipeline
+PASS  tests/c/hex/hello.hex                           454 cycles  (imem wait 0, dmem wait 0)
+```
+
+The program is [tests/c/hello.c](../tests/c/hello.c), compiled with GCC for RV32I and run on the
+core. There is no operating system and no standard C library, so a few small files do that job:
+
+| File | What it does |
+|------|--------------|
+| `tests/c/crt0.S` | startup: sets the stack pointer, clears `.bss`, calls `main()`, then stores the result to TOHOST (`main` returns 0 = pass) |
+| `tests/c/console.c`, `console.h` | `putchar`, `puts`, `printf` (`%d %u %x %c %s`), `memset`, `memcpy` |
+| `tests/c/link.ld` | code at `0x0`; constants, data and `.bss` at `0x2000` (data memory); stack from `0x2F00` down |
+| console at `0x0FF8` | every store to this address prints one character in the simulator (done by `tb_top`) |
+
+Things that are different from a normal PC program:
+
+- **No multiply / divide instructions.** RV32I has none, so GCC calls helper functions from
+  `libgcc` (`__mulsi3`, `__divsi3`, ...). The program is linked with `-lgcc`.
+- **Constants live in data memory.** Instruction and data memory are separate and loads only
+  see data memory, so the linker script puts `.rodata` (strings, `switch` tables) into `.data`.
+  `<name>.data.hex` holds that part and is loaded with `+DHEX`.
+- **Small.** 4 KB of code, about 3 KB for data and stack. No `malloc`, no files, no floating point.
+- **The console only exists in simulation.** On an FPGA you would connect a UART at that address.
+
+`make c` runs all C programs (with no wait states and with imem 2 / dmem 3) and compares what they
+print with `tests/c/<name>.expected`:
+
+- `hello`: Hello World
+- `c_test`: 25 checks of what the compiler generates: multiply / divide / modulo through
+  `libgcc`, recursion, sorting a global array, `.bss` cleared to zero, strings, structs and
+  pointers, `signed`/`unsigned` `char` and `short`, function pointers, a `switch` jump table and
+  shifts. It prints each result and returns the number of failures.
+
+### Your own C program
+
+1. Write `tests/c/my_prog.c`:
+   ```c
+   #include "console.h"
+
+   int main(void)
+   {
+       int sum = 0;
+       for (int i = 1; i <= 10; i++)
+           sum += i * i;
+       printf("sum of squares = %d\n", sum);
+       return sum == 385 ? 0 : 1;      // 0 = pass
+   }
+   ```
+2. Add `my_prog` to `C_PROGS` in the Makefile and build it: `make c-hex` (needs the RISC-V GCC).
+3. Run it:
+   ```sh
+   vvp -n build/sim_w0_0 +HEX=tests/c/hex/my_prog.hex +DHEX=tests/c/hex/my_prog.data.hex
+   ```
+   (`make run PROG=tests/c/hex/my_prog.hex` also works, but then the printed text is mixed with
+   the register trace.)
+4. Optional: save the printed lines as `tests/c/my_prog.expected`, then `make c` checks them too.
+
+Compiling by hand, without the Makefile:
+
+```sh
+riscv64-unknown-elf-gcc -march=rv32i -mabi=ilp32 -O2 -ffreestanding -nostdlib -nostartfiles -mno-relax \
+    --param=min-pagesize=0 -T tests/c/link.ld -o hello.elf tests/c/crt0.S tests/c/console.c tests/c/hello.c -lgcc
+riscv64-unknown-elf-objcopy -O binary -j .text hello.elf hello.bin   && python3 scripts/bin2hex.py hello.bin hello.hex
+riscv64-unknown-elf-objcopy -O binary -j .data hello.elf hello.dbin  && python3 scripts/bin2hex.py hello.dbin hello.data.hex
+vvp -n build/sim_w0_0 +HEX=hello.hex +DHEX=hello.data.hex
+```
+
+`--param=min-pagesize=0` stops a false GCC warning about writing to a small constant address
+(the console).
+
+## 7. Second simulator: Verilator
 
 ```sh
 make verilator
@@ -196,7 +275,7 @@ wait-state settings. (The summed hazard counters can differ by one in the last c
 program, because two testbench blocks run on the same clock edge and their order is not fixed by
 the language. The design itself behaves the same.)
 
-## 7. Implementation (synthesis)
+## 8. Implementation (synthesis)
 
 ### What is synthesizable
 
@@ -222,8 +301,8 @@ Results for `riscv_core` (memories not included):
 
 | Target | Result |
 |--------|--------|
-| Generic (`synth`) | 8,556 cells, 1,432 flip-flops, no latches, `check -assert` passes, 0 warnings |
-| Xilinx 7-series (`synth_xilinx`) | about 2,270 LUTs (LUT2-LUT6), 1,432 flip-flops (FDRE/FDSE), 57 CARRY4 |
+| Generic (`synth`) | 8,618 cells, 1,465 flip-flops, no latches, `check -assert` passes, 0 warnings |
+| Xilinx 7-series (`synth_xilinx`) | about 2,320 LUTs (LUT2-LUT6), 1,465 flip-flops (FDRE/FDSE), 57 CARRY4 |
 
 1,024 of the flip-flops are the register file (32 x 32 bits). It has a reset, so it is built
 from flip-flops instead of LUT RAM; removing the reset of the register file would make it much

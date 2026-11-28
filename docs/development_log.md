@@ -125,10 +125,32 @@ bugs were caught.
 - The default `RISCV_TESTS` path in the Makefile pointed to a folder on the development machine. It
   is now `riscv-tests` (a clone next to the Makefile), as described in `tests/riscv-tests/README.md`.
 
+## Step 6: C programs and Hello World
+
+**Goal:** run a real C program on the core and print Hello World.
+
+- `tests/c/`: `crt0.S` (stack, `.bss`, call `main`, report the result), `console.c` (`putchar`,
+  `puts`, a small `printf`, `memset`, `memcpy`), a linker script that puts constants in the data
+  memory, `hello.c` and `c_test.c` (25 checks of compiler-generated code). Multiply and divide come
+  from `libgcc`.
+- `tb_top`: a store to `0x0FF8` (CONSOLE) prints a character.
+- The runner compares the printed output with `tests/c/<name>.expected`.
+- New targets: `make hello`, `make c`, `make c-hex`. The C programs are part of `make test`,
+  `make sweep` and `make verilator`.
+
+**Problem found:** with wait states, Hello World printed every character up to three times. When
+the data store finished while the instruction memory was still waiting, the frozen pipeline sent
+the same store again. This was listed as a known limitation; the console was the first device where
+it mattered. **Fix:** `dmem_done` and `dmem_rdata_q` in the MEM stage of `riscv_core.sv` remember a
+finished data access during a freeze. The C programs fail with the old behavior and pass with the
+fix. Cost: 33 flip-flops, about 50 LUTs.
+
+**Result:** lint clean, 11/11 unit testbenches, 408/408 runs (68 programs x 6 wait-state settings),
+136/136 on Verilator with the same cycle counts as Icarus.
+
 ## Ideas for later
 
 - Exceptions and a few CSRs (`mcause`, `mepc`, `mtvec`) to run the standard riscv-tests environment.
-- A small buffer for finished memory requests, so a frozen pipeline does not send them again.
 - Synchronous-read memories for FPGA block RAM, and an FPGA build.
 - Static branch prediction (backward taken) or a small BTB.
 - The M extension (multiply / divide).

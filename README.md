@@ -16,8 +16,10 @@ EX and a hazard detection unit in ID.
 - Load-use stalls and branch operand stalls
 - Branches and jumps decided in ID, so only one instruction is flushed (IF.Flush)
 - Separate instruction and data memory ports with a request/ready handshake and wait-state support
+- Runs real C programs (Hello World and a C feature test) through a small C runtime and a
+  simulation console
 - Verification: a unit testbench for every module, directed tests, the official rv32ui compliance
-  tests and random tests, all run with 6 memory wait-state settings
+  tests, random tests and C programs, all run with 6 memory wait-state settings
 
 ## Datapath
 
@@ -52,6 +54,7 @@ Verilator (lint, second simulator) and Yosys (synthesis) are optional. All test 
 to rebuild them.
 
 ```sh
+make hello      # Hello World, written in C, running on the core
 make            # unit tests + all programs
 make regress    # lint + unit tests + all programs with 6 wait-state settings
 make run PROG=tests/directed/hex/fib_test.hex    # one program with a register-write trace
@@ -68,10 +71,10 @@ Result of `make regress`:
 |-------|-------|--------|
 | Lint | `verilator --lint-only -Wall` | clean |
 | Unit | 11 testbenches, about 55,000 checks | all pass |
-| Programs | 8 directed + 38 rv32ui compliance + 20 random, each with 6 wait-state settings | 396 / 396 pass |
+| Programs | 8 directed + 38 rv32ui compliance + 20 random + 2 C, each with 6 wait-state settings | 408 / 408 pass |
 | Mutation check | 12 bugs put into the RTL on purpose | all caught |
-| Second simulator | all programs on Verilator, 2 wait-state settings | 132 / 132 pass, same cycle counts as Icarus |
-| Synthesis (Yosys) | `riscv_core`, Xilinx 7-series mapping | about 2,270 LUTs, 1,432 flip-flops, no latches |
+| Second simulator | all programs on Verilator, 2 wait-state settings | 136 / 136 pass, same cycle counts as Icarus |
+| Synthesis (Yosys) | `riscv_core`, Xilinx 7-series mapping | about 2,320 LUTs, 1,465 flip-flops, no latches |
 
 ## Project layout
 
@@ -82,6 +85,7 @@ tb/unit/              one unit testbench per RTL module
 tests/directed/       hand-written assembly tests (hex/ = built programs)
 tests/riscv-tests/    official rv32ui compliance tests (built), our env header, license
 tests/random/         generated random tests (hex/ = built programs)
+tests/c/              C programs (Hello World, c_test), crt0.S, printf, linker script
 tests/link.ld         memory map for all programs
 scripts/              run_tests.py, gen_random_test.py, bin2hex.py
 docs/                 documentation; docs/diagrams/make_diagrams.py draws docs/images/*.svg

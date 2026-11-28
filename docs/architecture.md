@@ -66,6 +66,9 @@ Each stage has its own color in all diagrams of this documentation:
 
 - The data memory is outside the core. The core sends `dmem_req` for loads and stores, the address
   is the ALU result.
+- If the access finishes while the pipeline is frozen (the instruction memory is still waiting),
+  `dmem_done` stops it from being sent again and `dmem_rdata_q` keeps the load data. See
+  [memory_interface.md](memory_interface.md).
 - `load_store_unit` moves store data to the right byte lanes and makes the byte enables, and for
   loads it picks out the byte/half and sign or zero extends it.
 - `mem_wb_reg` stores the ALU result, the load data, `rd` and the WB control.
@@ -183,7 +186,9 @@ ALU operation codes (`riscv_pkg.sv`): the low 3 bits are funct3 and bit 3 is `in
 | `0x0000` | reset PC, start of code (instruction memory, 4 KB) |
 | `0x0000 - 0x0FFF` | data memory (4 KB, only address bits [11:2] are decoded) |
 | `0x2000` | where `.data` is linked; this is data word 0 |
+| `0x0FF8` | CONSOLE: a store here prints one character (simulation only) |
 | `0x0FFC` | TOHOST: a store here ends the test |
+| `0x2F00` | top of the stack for C programs (`tests/c/link.ld`) |
 
 Instruction and data memory are separate (Harvard), so the same address can mean different
 things on the two ports.
@@ -204,8 +209,6 @@ things on the two ports.
 
 - No exceptions, interrupts or CSRs. Misaligned loads/stores and jumps are not detected.
 - `fence.i` is not supported (instruction and data memories are separate).
-- While the pipeline is frozen for one memory, a request the other memory already finished is sent
-  again. This is fine for RAM but not for I/O with side effects (see [memory_interface.md](memory_interface.md)).
 - The memory models read combinationally, which is fine for simulation but would need a change for
   FPGA block RAM. The core itself synthesizes cleanly (see
   [simulation_and_implementation.md](simulation_and_implementation.md)); no place and route was done,

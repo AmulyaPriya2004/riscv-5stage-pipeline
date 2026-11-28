@@ -37,11 +37,22 @@ nothing else changes either.
 
 ![Memory wait](images/timing_mem_wait.svg)
 
-This is simple and always correct, with one side effect: if one memory finishes while the other is
-still waiting, the finished request is sent again in the next cycle, because the pipeline did not
-move. For RAM this does not matter (a read gives the same data, a write writes the same value).
-For an I/O device where a read or write has side effects it would matter, and the core would
-need a small buffer to remember finished requests.
+One detail matters for devices with side effects. The data access can finish while the pipeline
+is still frozen, because the *instruction* memory is still waiting. The MEM stage remembers this
+(`dmem_done` in `riscv_core.sv`): it does not send the access again, and it keeps the load data in
+`dmem_rdata_q` until the pipeline moves on. Without this, a finished store was sent again in every
+frozen cycle. For RAM that is harmless, but the console printed every character up to three times
+with wait states; the C Hello World test found it. The instruction port does not need the same
+logic, because fetching the same instruction again has no side effects.
+
+## Simulation devices
+
+Two addresses in the data memory range are watched by the testbench (`tb_top.sv`):
+
+| Address | Name | A store here ... |
+|---------|------|------------------|
+| `0x0FF8` | CONSOLE | prints the low byte as a character (used by `printf` in the C programs) |
+| `0x0FFC` | TOHOST | ends the program: 1 = pass, `(n << 1) \| 1` = check `n` failed |
 
 ## Byte lanes
 
@@ -77,4 +88,6 @@ wait states, and the test flow runs every program with six settings:
 - `tb_top` has a protocol checker: if a request was waiting in the last cycle, it must still be
   there with the same address (and data for writes). A broken stall makes it print
   `ERROR: data request changed while waiting`.
-- `make sweep` runs all 66 programs with all six wait-state settings.
+- `make sweep` runs all 68 programs with all six wait-state settings.
+- The C programs compare their printed output with an expected file, so a store that happens twice
+  (a doubled character) makes them fail.

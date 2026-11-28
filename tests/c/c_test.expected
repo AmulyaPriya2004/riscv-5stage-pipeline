@@ -1,0 +1,27 @@
+C test on the 5-stage RISC-V core
+  ok    1234 * -56 = -69104
+  ok    1234 / -56 = -22
+  ok    1234 % -56 = 2
+  ok    unsigned 100000 / 7 = 14285
+  ok    fib(12) = 144
+  ok    smallest = -31
+  ok    largest = 88
+  ok    sorted = 1
+  ok    bss sum = 0
+  ok    strlen(names[2]) = 5
+  ok    names[1][0] = 98
+  ok    p.x = 30
+  ok    p.y + p.tag = -6
+  ok    p.flag = 122
+  ok    signed char = -100
+  ok    unsigned char = 200
+  ok    short = -30000
+  ok    unsigned short = 60000
+  ok    ops[0](7,5) = 12
+  ok    ops[1](7,5) = 2
+  ok    ops[2](7,5) = 35
+  ok    switch sum = 300
+  ok    x >> 4 = 252641520
+  ok    (int)x >> 4 = -15793936
+  ok    x & 0xFF = 15
+all checks passed

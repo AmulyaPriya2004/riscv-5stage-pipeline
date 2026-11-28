@@ -2,7 +2,7 @@
 
 | Page | Contents |
 |------|----------|
-| [simulation_and_implementation.md](simulation_and_implementation.md) | **start here**: install the tools, run tests, waveforms, your own program, Verilator, synthesis and FPGA steps |
+| [simulation_and_implementation.md](simulation_and_implementation.md) | **start here**: install the tools, run tests, waveforms, your own program, C programs (Hello World), Verilator, synthesis and FPGA steps |
 | [architecture.md](architecture.md) | stages, datapath, every module and its ports, control signals, naming rules, memory map, limitations |
 | [hazards.md](hazards.md) | forwarding, load-use stall, branches in ID, branch stalls, memory freeze, priority, with cycle diagrams |
 | [memory_interface.md](memory_interface.md) | request / ready handshake, timing, byte lanes, memory models |

@@ -621,10 +621,12 @@ def verification():
           sub="38 official compliance tests")
     d.box(35, 275, 230, 80, "gen_random_test.py", MEM_FILL, MEM_LINE, size=14,
           sub="random program + RV32I model\n-> self-checking .S (20 seeds)")
+    d.box(35, 365, 230, 50, "C programs", STAGE["WB"][0], STAGE["WB"][1], size=14,
+          sub="hello.c, c_test.c + crt0, printf")
 
     d.box(320, 175, 190, 90, "RISC-V GCC", "#ffffff", DATA, size=14,
           sub="link.ld, objcopy,\nbin2hex.py")
-    for y in (130, 220, 315):
+    for y in (130, 220, 315, 390):
         d.line([(265, y), (290, y), (290, 220), (320, 220)], DATA, 1.8)
     d.box(560, 175, 150, 90, "hex files", "#ffffff", DATA, size=14,
           sub=".hex  (code)\n.data.hex  (data)")
@@ -637,7 +639,7 @@ def verification():
           sub="core + instr_mem + data_mem\nIMEM_WAIT / DMEM_WAIT")
     checks = [("TOHOST monitor: pass / fail", STAGE["WB"]),
               ("memory protocol checker", (UNIT_FILL, UNIT_LINE)),
-              ("x0 checker", (UNIT_FILL, UNIT_LINE)),
+              ("x0 checker, console 0xFF8", (UNIT_FILL, UNIT_LINE)),
               ("hazard counters (+STATS)", STAGE["EX"])]
     for k, (label, (f, l)) in enumerate(checks):
         d.box(785, 210 + k * 46, 250, 36, label, f, l, size=12, weight="normal")
@@ -647,7 +649,7 @@ def verification():
           sub="6 wait-state builds\n(0/0 1/0 0/1 1/1 2/3 3/1)\nruns in parallel")
     d.line([(1060, 167), (1110, 167)], DATA, 2)
     d.box(1110, 260, 175, 95, "Summary", STAGE["IF"][0], STAGE["IF"][1], size=14,
-          sub="pass / fail per suite\nhazard coverage\n396 runs")
+          sub="pass / fail per suite\nhazard coverage\n408 runs")
     d.line([(1197, 215), (1197, 260)], DATA, 2)
 
     d.text(420, 400, "make test  /  make sweep  /  make regress", 13, color=FORWARD, weight="bold")

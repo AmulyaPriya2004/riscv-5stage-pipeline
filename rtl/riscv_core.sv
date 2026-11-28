@@ -344,9 +344,31 @@ module riscv_core #(
   // MEM
   // ==========================================================
 
-  assign dmem_req  = mem_mem_read || mem_mem_write;
+  // The data access can finish (ready) while the pipeline is still frozen
+  // because the instruction memory is waiting. dmem_done remembers that,
+  // so the access is not sent a second time (a store to an output device
+  // must happen only once), and dmem_rdata_q keeps the load data until the
+  // pipeline moves on.
+  logic        dmem_done;
+  logic [31:0] dmem_rdata_q;
+  logic [31:0] mem_rdata;
+
+  always_ff @(posedge clk) begin
+    if (rst || pipe_write)
+      dmem_done <= 1'b0;
+    else if (dmem_req && dmem_ready)
+      dmem_done <= 1'b1;
+  end
+
+  always_ff @(posedge clk) begin
+    if (dmem_req && dmem_ready)
+      dmem_rdata_q <= dmem_rdata;
+  end
+
+  assign dmem_req  = (mem_mem_read || mem_mem_write) && !dmem_done;
   assign dmem_we   = mem_mem_write;
   assign dmem_addr = mem_alu_result;
+  assign mem_rdata = dmem_done ? dmem_rdata_q : dmem_rdata;
 
   load_store_unit u_lsu (
     .funct3      (mem_funct3),
@@ -354,7 +376,7 @@ module riscv_core #(
     .store_data  (mem_store_data),
     .wdata       (dmem_wdata),
     .byte_en     (dmem_be),
-    .rdata       (dmem_rdata),
+    .rdata       (mem_rdata),
     .load_data   (mem_load_data)
   );
 

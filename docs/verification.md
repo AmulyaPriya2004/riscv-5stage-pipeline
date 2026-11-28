@@ -10,7 +10,7 @@ catch them.
 
 ```sh
 make            # unit tests + all programs (no wait states and imem 2 / dmem 3)
-make regress    # lint + unit tests + all programs with 6 wait-state settings (396 runs)
+make regress    # lint + unit tests + all programs with 6 wait-state settings (408 runs)
 ```
 
 | Command | What it runs |
@@ -19,6 +19,7 @@ make regress    # lint + unit tests + all programs with 6 wait-state settings (3
 | `make directed`   | hand-written programs |
 | `make compliance` | official riscv-tests rv32ui |
 | `make random`     | random programs |
+| `make c`          | C programs (Hello World and `c_test`), output compared with `.expected` files |
 | `make test`       | all three program suites with the settings in `CONFIGS` (default `0_0 2_3`) |
 | `make sweep`      | all programs with wait states `0_0 1_0 0_1 1_1 2_3 3_1` (imem_dmem) |
 | `make lint`       | `verilator --lint-only -Wall` on the RTL |
@@ -57,6 +58,7 @@ Each testbench prints `PASS <name> (<n> checks)` or the failing cases and `FAIL`
 | Directed   | `tests/directed`    | 8  | written to hit each hazard on purpose |
 | Compliance | `tests/riscv-tests` | 38 | official rv32ui tests: every instruction with many values and dependency distances |
 | Random     | `tests/random`      | 20 | 250 random instructions each, dense dependencies, every register and data word checked |
+| C          | `tests/c`           | 2  | real C compiled with GCC: Hello World and a 25-check C feature test, printed output checked |
 
 **Directed tests**
 
@@ -82,6 +84,14 @@ area with random values, then writes 250 random ALU / load / store / branch / `j
 Source registers are often the ones written just before, so the program is full of hazards. The
 script runs every instruction through its own small RV32I model and finishes the program with a
 `CHECK` of every register and every data word.
+
+**C programs** are compiled with GCC (`-O2`) together with a small startup file (`crt0.S`) and a
+`printf` that writes to the console address `0x0FF8`. `hello` prints Hello World. `c_test` checks
+multiply / divide through `libgcc`, recursion, sorting, `.bss`, strings, structs, pointers,
+`char` / `short` types, function pointers, a `switch` jump table and shifts, and returns the number
+of failed checks. The runner also compares the printed text with `tests/c/<name>.expected`, line by
+line, so a character printed twice or not at all fails the test. See
+[simulation_and_implementation.md](simulation_and_implementation.md#6-run-a-c-program-hello-world).
 
 ### How a program reports its result
 
@@ -127,24 +137,24 @@ counts up over all runs and warns if one is zero. Result of `make regress`:
 
 ```
 Hazard coverage (summed over all runs):
-  forward EX/MEM -> EX                    49242
-  forward MEM/WB -> EX                    44190
-  forward EX/MEM -> ID (branch)           21354
-  load-use stall                           5490
-  branch stall, ALU result in EX          16890
-  branch stall, load in MEM                2880
-  IF.Flush (taken branch / jump)          15906
-  instruction memory wait cycles         270321
-  data memory wait cycles                 56062
+  forward EX/MEM -> EX                    58068
+  forward MEM/WB -> EX                    68370
+  forward EX/MEM -> ID (branch)           33864
+  load-use stall                           7926
+  branch stall, ALU result in EX          21246
+  branch stall, load in MEM                8316
+  IF.Flush (taken branch / jump)          37752
+  instruction memory wait cycles         440346
+  data memory wait cycles                 47586
 
-All 396 runs passed.
+All 408 runs passed.
 ```
 
 ### Second simulator
 
-`make verilator` builds the same `tb_top` with Verilator and runs all programs on it. All 132
+`make verilator` builds the same `tb_top` with Verilator and runs all programs on it. All 136
 runs pass, and every program takes exactly the same number of cycles on Verilator and on Icarus
-(checked for all 66 programs with 0/0 and 2/3 wait states). Two independent simulators agreeing on
+(checked for all 68 programs with 0/0 and 2/3 wait states). Two independent simulators agreeing on
 every cycle count makes simulator-specific behavior very unlikely.
 
 ## 3. Checking the tests themselves (mutation check)
@@ -167,6 +177,7 @@ states). Every bug was caught by at least one suite:
 | `lh` not sign extended                | directed, compliance, random |
 | `jalr` does not clear bit 0           | directed (`branch_test` check 21) |
 | no register file bypass               | directed, compliance, random |
+| finished store sent again during a freeze (the old behavior) | C programs only (doubled characters), with wait states |
 
 Two things are worth noting:
 
@@ -184,8 +195,12 @@ Two things are worth noting:
 | `tb_alu_control` | `instr[30]` was used for every R-type funct3, so some reserved encodings gave a wrong ALU operation | only use it for `sub` / `sra` |
 | mutation check | no test noticed a `jalr` that keeps bit 0 | new check 21 in `branch_test` |
 | mutation check | protocol checker messages were hidden by the test's own FAIL line | `run_tests.py` now reports checker errors |
+| C Hello World | with wait states every character was printed up to 3 times: a data store that finished while the pipeline was frozen was sent again | `dmem_done` in the MEM stage (see [memory_interface.md](memory_interface.md)) |
 
 ## Adding tests
+
+- **C**: add `tests/c/my_prog.c`, add `my_prog` to `C_PROGS`, run `make c-hex c`. Optionally save
+  its output as `tests/c/my_prog.expected`.
 
 - **Directed**: add `tests/directed/my_test.S`, add `my_test` to `DIRECTED` in the Makefile, run
   `make hex directed`.

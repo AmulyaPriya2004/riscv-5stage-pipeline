@@ -9,6 +9,7 @@
 //
 // The program reports its result by storing to TOHOST (0xFFC):
 // 1 means pass, anything else is (check << 1) | 1.
+// A store to CONSOLE (0xFF8) prints one character (used by the C programs).
 //
 // While the program runs, two checkers watch the core:
 //  - memory protocol: addr / we / be / wdata must not change while a
@@ -20,7 +21,8 @@ module tb_top;
   parameter int IMEM_WAIT = 0;
   parameter int DMEM_WAIT = 0;
 
-  localparam logic [31:0] TOHOST = 32'h0000_0FFC;
+  localparam logic [31:0] TOHOST  = 32'h0000_0FFC;
+  localparam logic [31:0] CONSOLE = 32'h0000_0FF8;
 
   logic clk = 1'b0;
   logic rst = 1'b1;
@@ -152,6 +154,12 @@ module tb_top;
       if (trace && dut.u_core.pipe_write &&
           dut.u_core.wb_reg_write && dut.u_core.wb_rd != 5'd0)
         $display("%6d  x%-2d <= %08h", cycles, dut.u_core.wb_rd, dut.u_core.wb_data);
+
+      // simulation console: print the character
+      if (dut.dmem_req && dut.dmem_we && dut.dmem_ready && dut.dmem_addr == CONSOLE) begin
+        $write("%c", dut.dmem_wdata[7:0]);
+        $fflush;
+      end
 
       if (dut.dmem_req && dut.dmem_we && dut.dmem_ready && dut.dmem_addr == TOHOST) begin
         if (stats)
