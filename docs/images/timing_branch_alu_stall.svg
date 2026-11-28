@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="816" height="378" viewBox="0 0 816 378">
+<defs><marker id="m1565c0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1565c0"/></marker><marker id="m2e7d32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="408.0" y="26.0">Branch right after the instruction that writes its operand</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#555555"><tspan x="252.0" y="58.0">1</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#555555"><tspan x="316.0" y="58.0">2</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#555555"><tspan x="380.0" y="58.0">3</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#555555"><tspan x="444.0" y="58.0">4</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#555555"><tspan x="508.0" y="58.0">5</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#555555"><tspan x="572.0" y="58.0">6</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#555555"><tspan x="636.0" y="58.0">7</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#555555"><tspan x="700.0" y="58.0">8</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#555555"><tspan x="764.0" y="58.0">9</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#555555"><tspan x="210" y="58.0">cycle</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="205" y="95.0">addi x1, x1, -1</tspan></text>
+<rect x="222" y="78" width="60" height="34" rx="5" fill="#e7f5d9" stroke="#6aaa3a" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#6aaa3a"><tspan x="252.0" y="95.0">IF</tspan></text>
+<rect x="286" y="78" width="60" height="34" rx="5" fill="#ececec" stroke="#8d8d8d" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#8d8d8d"><tspan x="316.0" y="95.0">ID</tspan></text>
+<rect x="350" y="78" width="60" height="34" rx="5" fill="#dbeafb" stroke="#2f7fd1" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#2f7fd1"><tspan x="380.0" y="95.0">EX</tspan></text>
+<rect x="414" y="78" width="60" height="34" rx="5" fill="#fff4c7" stroke="#d9a400" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#d9a400"><tspan x="444.0" y="95.0">MEM</tspan></text>
+<rect x="478" y="78" width="60" height="34" rx="5" fill="#fde0e0" stroke="#d84a4a" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#d84a4a"><tspan x="508.0" y="95.0">WB</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="205" y="137.0">bne  x1, x0, L</tspan></text>
+<rect x="286" y="120" width="60" height="34" rx="5" fill="#e7f5d9" stroke="#6aaa3a" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#6aaa3a"><tspan x="316.0" y="137.0">IF</tspan></text>
+<rect x="350" y="120" width="60" height="34" rx="5" fill="#ececec" stroke="#d32f2f" stroke-width="2" stroke-dasharray="5,3"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#8d8d8d"><tspan x="380.0" y="130.0">ID</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#d32f2f"><tspan x="380.0" y="145.0">stall</tspan></text>
+<rect x="414" y="120" width="60" height="34" rx="5" fill="#ececec" stroke="#8d8d8d" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#8d8d8d"><tspan x="444.0" y="137.0">ID</tspan></text>
+<rect x="478" y="120" width="60" height="34" rx="5" fill="#dbeafb" stroke="#2f7fd1" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#2f7fd1"><tspan x="508.0" y="137.0">EX</tspan></text>
+<rect x="542" y="120" width="60" height="34" rx="5" fill="#fff4c7" stroke="#d9a400" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#d9a400"><tspan x="572.0" y="137.0">MEM</tspan></text>
+<rect x="606" y="120" width="60" height="34" rx="5" fill="#fde0e0" stroke="#d84a4a" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#d84a4a"><tspan x="636.0" y="137.0">WB</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#888888"><tspan x="205" y="179.0">(bubble)</tspan></text>
+<rect x="414" y="162" width="60" height="34" rx="5" fill="#f5f5f5" stroke="#bdbdbd" stroke-width="1.2" stroke-dasharray="4,3"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="font-style:italic;" fill="#9e9e9e"><tspan x="444.0" y="179.0">nop</tspan></text>
+<rect x="478" y="162" width="60" height="34" rx="5" fill="#f5f5f5" stroke="#bdbdbd" stroke-width="1.2" stroke-dasharray="4,3"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="font-style:italic;" fill="#9e9e9e"><tspan x="508.0" y="179.0">nop</tspan></text>
+<rect x="542" y="162" width="60" height="34" rx="5" fill="#f5f5f5" stroke="#bdbdbd" stroke-width="1.2" stroke-dasharray="4,3"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="font-style:italic;" fill="#9e9e9e"><tspan x="572.0" y="179.0">nop</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="205" y="221.0">next instr (pc+4)</tspan></text>
+<rect x="350" y="204" width="60" height="34" rx="5" fill="#e7f5d9" stroke="#d32f2f" stroke-width="2" stroke-dasharray="5,3"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#6aaa3a"><tspan x="380.0" y="214.0">IF</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#d32f2f"><tspan x="380.0" y="229.0">stall</tspan></text>
+<rect x="414" y="204" width="60" height="34" rx="5" fill="#ffcdd2" stroke="#d32f2f" stroke-width="2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#d32f2f"><tspan x="444.0" y="214.0">IF</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#d32f2f"><tspan x="444.0" y="229.0">flushed</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="205" y="263.0">L: target instr</tspan></text>
+<rect x="478" y="246" width="60" height="34" rx="5" fill="#e7f5d9" stroke="#6aaa3a" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#6aaa3a"><tspan x="508.0" y="263.0">IF</tspan></text>
+<rect x="542" y="246" width="60" height="34" rx="5" fill="#ececec" stroke="#8d8d8d" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#8d8d8d"><tspan x="572.0" y="263.0">ID</tspan></text>
+<rect x="606" y="246" width="60" height="34" rx="5" fill="#dbeafb" stroke="#2f7fd1" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#2f7fd1"><tspan x="636.0" y="263.0">EX</tspan></text>
+<rect x="670" y="246" width="60" height="34" rx="5" fill="#fff4c7" stroke="#d9a400" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#d9a400"><tspan x="700.0" y="263.0">MEM</tspan></text>
+<rect x="734" y="246" width="60" height="34" rx="5" fill="#fde0e0" stroke="#d84a4a" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#d84a4a"><tspan x="764.0" y="263.0">WB</tspan></text>
+<polyline points="444.0,108 444.0,124" fill="none" stroke="#1565c0" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#m1565c0)"/>
+<circle cx="458.0" cy="118" r="9" fill="#ffffff" stroke="#1565c0" stroke-width="2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#1565c0"><tspan x="458.0" y="118.5">1</tspan></text>
+<polyline points="470,137.0 476,137.0 476,263.0 480,263.0" fill="none" stroke="#2e7d32" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#m2e7d32)"/>
+<circle cx="476" cy="200.0" r="9" fill="#ffffff" stroke="#2e7d32" stroke-width="2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#2e7d32"><tspan x="476" y="200.5">2</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#444444"><tspan x="30" y="304.0">Cycle 3: addi is still in EX, its result does not exist yet, so the branch waits one cycle.</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#444444"><tspan x="30" y="324.0">(1) Cycle 4: the result is forwarded from EX/MEM into the comparator in ID.</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#444444"><tspan x="30" y="344.0">(2) The branch is taken: the PC loads the target and the instruction in IF is flushed.</tspan></text>
+</svg>

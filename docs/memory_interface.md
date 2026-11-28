@@ -1,0 +1,80 @@
+# Memory interface
+
+The core has two memory ports: one for instructions (used in IF) and one for data (used in MEM).
+Both use the same simple request / ready handshake, so the memories can take as many cycles as
+they need.
+
+![Top level](images/top_level.svg)
+
+## Signals
+
+| Signal | Dir (core) | Instruction port | Data port | Description |
+|--------|-----------|:---:|:---:|-------------|
+| `req`   | out | `imem_req`   | `dmem_req`   | request is valid |
+| `addr`  | out | `imem_addr`  | `dmem_addr`  | byte address |
+| `we`    | out | -            | `dmem_we`    | 1 = write |
+| `be`    | out | -            | `dmem_be`    | byte enables (bit i = byte lane i) |
+| `wdata` | out | -            | `dmem_wdata` | write data, already on the right byte lanes |
+| `rdata` | in  | `imem_rdata` | `dmem_rdata` | read data (whole word), valid when `ready` is high |
+| `ready` | in  | `imem_ready` | `dmem_ready` | the request is done in this cycle |
+
+## Rules
+
+1. The core raises `req` and keeps `addr`, `we`, `be` and `wdata` stable until it sees `ready`.
+2. The memory raises `ready` when it is done.
+   - Read: `rdata` is valid in that same cycle.
+   - Write: the data is written at the clock edge at the end of that cycle.
+3. With zero wait states `ready` comes in the same cycle as `req`.
+4. If `req` is high again in the next cycle, that is a new request.
+
+![Memory handshake](images/memory_handshake.svg)
+
+## What the core does while waiting
+
+While `req && !ready` on either port, the hazard unit freezes the whole pipeline: PC, IF/ID,
+ID/EX, EX/MEM and MEM/WB all keep their values. That way the request stays stable (rule 1) and
+nothing else changes either.
+
+![Memory wait](images/timing_mem_wait.svg)
+
+This is simple and always correct, with one side effect: if one memory finishes while the other is
+still waiting, the finished request is sent again in the next cycle, because the pipeline did not
+move. For RAM this does not matter (a read gives the same data, a write writes the same value).
+For an I/O device where a read or write has side effects it would matter, and the core would
+need a small buffer to remember finished requests.
+
+## Byte lanes
+
+`load_store_unit.sv` does the byte placement, so the memory only has to look at the byte enables.
+
+| Store | `addr[1:0]` | `dmem_be` | `dmem_wdata` |
+|-------|:-----------:|:---------:|--------------|
+| `sb`  | 0 / 1 / 2 / 3 | 0001 / 0010 / 0100 / 1000 | the byte copied to all 4 lanes |
+| `sh`  | 0 / 2 | 0011 / 1100 | the half copied to both halves |
+| `sw`  | 0 | 1111 | the word |
+
+For loads, the memory returns the whole word and the core shifts the addressed byte/half down and
+sign extends (`lb`, `lh`) or zero extends (`lbu`, `lhu`) it. Misaligned accesses are not supported.
+
+## Memory models
+
+`instr_mem.sv` and `data_mem.sv` are simple models used for simulation:
+
+- `DEPTH` words (1024 = 4 KB). Only address bits `[11:2]` are used.
+- `WAIT_STATES`: a counter counts the cycles a request has waited, `ready = req && (count == WAIT_STATES)`.
+  The counter starts again after `ready` or when `req` goes low.
+- Reads are combinational in the ready cycle. Writes use the byte enables.
+- The testbench fills them with `$readmemh`.
+
+`riscv_top.sv` connects the core to both models. Its parameters `IMEM_WAIT` and `DMEM_WAIT` set the
+wait states, and the test flow runs every program with six settings:
+`0/0, 1/0, 0/1, 1/1, 2/3, 3/1` (instruction / data).
+
+## How it is checked
+
+- `tb_memory` checks the ready timing for 0, 2 and 3 wait states, that the counter restarts when
+  `req` drops, byte enables, and that nothing is written before `ready`.
+- `tb_top` has a protocol checker: if a request was waiting in the last cycle, it must still be
+  there with the same address (and data for writes). A broken stall makes it print
+  `ERROR: data request changed while waiting`.
+- `make sweep` runs all 66 programs with all six wait-state settings.

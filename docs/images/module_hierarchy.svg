@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="520" viewBox="0 0 1320 520">
+<defs><marker id="m37474f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="660" y="26.0">Module hierarchy (instance : module)</tspan></text>
+<rect x="570" y="50" width="180" height="44" rx="6" fill="#ffffff" stroke="#37474f" stroke-width="1.6"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="660.0" y="72.0">riscv_top</tspan></text>
+<rect x="120" y="140" width="200" height="44" rx="6" fill="#ede4f7" stroke="#6a3fb5" stroke-width="1.6"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="220.0" y="162.0">u_imem : instr_mem</tspan></text>
+<rect x="560" y="140" width="200" height="44" rx="6" fill="#ffffff" stroke="#37474f" stroke-width="1.6"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="660.0" y="162.0">u_core : riscv_core</tspan></text>
+<rect x="1000" y="140" width="200" height="44" rx="6" fill="#ede4f7" stroke="#6a3fb5" stroke-width="1.6"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="1100.0" y="162.0">u_dmem : data_mem</tspan></text>
+<polyline points="660,94 660,115 220,115 220,140" fill="none" stroke="#37474f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#m37474f)"/>
+<polyline points="660,94 660,115 660,115 660,140" fill="none" stroke="#37474f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#m37474f)"/>
+<polyline points="660,94 660,115 1100,115 1100,140" fill="none" stroke="#37474f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#m37474f)"/>
+<rect x="30" y="240" width="240" height="220" rx="8" fill="#e7f5d9" stroke="#6aaa3a" stroke-width="1.8"/>
+<rect x="30" y="240" width="240" height="28" rx="8" fill="#6aaa3a" stroke="#6aaa3a" stroke-width="0"/>
+<rect x="30" y="256" width="240" height="12" rx="0" fill="#6aaa3a" stroke="#6aaa3a" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#ffffff"><tspan x="150.0" y="254.0">IF stage</tspan></text>
+<rect x="42" y="280" width="216" height="24" rx="4" fill="#ffffff" stroke="#6aaa3a" stroke-width="1.2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="150.0" y="292.0">u_pc : pc_reg</tspan></text>
+<rect x="42" y="309" width="216" height="24" rx="4" fill="#ffffff" stroke="#6aaa3a" stroke-width="1.2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="150.0" y="321.0">u_if_id : if_id_reg</tspan></text>
+<polyline points="660,184 660,215 150.0,215 150.0,240" fill="none" stroke="#37474f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#m37474f)"/>
+<rect x="285" y="240" width="240" height="220" rx="8" fill="#ececec" stroke="#8d8d8d" stroke-width="1.8"/>
+<rect x="285" y="240" width="240" height="28" rx="8" fill="#8d8d8d" stroke="#8d8d8d" stroke-width="0"/>
+<rect x="285" y="256" width="240" height="12" rx="0" fill="#8d8d8d" stroke="#8d8d8d" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#ffffff"><tspan x="405.0" y="254.0">ID stage</tspan></text>
+<rect x="297" y="280" width="216" height="24" rx="4" fill="#ffffff" stroke="#8d8d8d" stroke-width="1.2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="405.0" y="292.0">u_control : control</tspan></text>
+<rect x="297" y="309" width="216" height="24" rx="4" fill="#ffffff" stroke="#8d8d8d" stroke-width="1.2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="405.0" y="321.0">u_regfile : regfile</tspan></text>
+<rect x="297" y="338" width="216" height="24" rx="4" fill="#ffffff" stroke="#8d8d8d" stroke-width="1.2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="405.0" y="350.0">u_imm_gen : imm_gen</tspan></text>
+<rect x="297" y="367" width="216" height="24" rx="4" fill="#ffffff" stroke="#8d8d8d" stroke-width="1.2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="405.0" y="379.0">u_branch : branch_unit</tspan></text>
+<rect x="297" y="396" width="216" height="24" rx="4" fill="#ffffff" stroke="#8d8d8d" stroke-width="1.2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="405.0" y="408.0">u_hazard : hazard_unit</tspan></text>
+<rect x="297" y="425" width="216" height="24" rx="4" fill="#ffffff" stroke="#8d8d8d" stroke-width="1.2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="405.0" y="437.0">u_id_ex : id_ex_reg</tspan></text>
+<polyline points="660,184 660,215 405.0,215 405.0,240" fill="none" stroke="#37474f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#m37474f)"/>
+<rect x="540" y="240" width="240" height="220" rx="8" fill="#dbeafb" stroke="#2f7fd1" stroke-width="1.8"/>
+<rect x="540" y="240" width="240" height="28" rx="8" fill="#2f7fd1" stroke="#2f7fd1" stroke-width="0"/>
+<rect x="540" y="256" width="240" height="12" rx="0" fill="#2f7fd1" stroke="#2f7fd1" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#ffffff"><tspan x="660.0" y="254.0">EX stage</tspan></text>
+<rect x="552" y="280" width="216" height="24" rx="4" fill="#ffffff" stroke="#2f7fd1" stroke-width="1.2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="660.0" y="292.0">u_forward : forwarding_unit</tspan></text>
+<rect x="552" y="309" width="216" height="24" rx="4" fill="#ffffff" stroke="#2f7fd1" stroke-width="1.2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="660.0" y="321.0">u_alu_control : alu_control</tspan></text>
+<rect x="552" y="338" width="216" height="24" rx="4" fill="#ffffff" stroke="#2f7fd1" stroke-width="1.2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="660.0" y="350.0">u_alu : alu</tspan></text>
+<rect x="552" y="367" width="216" height="24" rx="4" fill="#ffffff" stroke="#2f7fd1" stroke-width="1.2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="660.0" y="379.0">u_ex_mem : ex_mem_reg</tspan></text>
+<polyline points="660,184 660,215 660.0,215 660.0,240" fill="none" stroke="#37474f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#m37474f)"/>
+<rect x="795" y="240" width="240" height="220" rx="8" fill="#fff4c7" stroke="#d9a400" stroke-width="1.8"/>
+<rect x="795" y="240" width="240" height="28" rx="8" fill="#d9a400" stroke="#d9a400" stroke-width="0"/>
+<rect x="795" y="256" width="240" height="12" rx="0" fill="#d9a400" stroke="#d9a400" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#ffffff"><tspan x="915.0" y="254.0">MEM stage</tspan></text>
+<rect x="807" y="280" width="216" height="24" rx="4" fill="#ffffff" stroke="#d9a400" stroke-width="1.2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="915.0" y="292.0">u_lsu : load_store_unit</tspan></text>
+<rect x="807" y="309" width="216" height="24" rx="4" fill="#ffffff" stroke="#d9a400" stroke-width="1.2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="915.0" y="321.0">u_mem_wb : mem_wb_reg</tspan></text>
+<polyline points="660,184 660,215 915.0,215 915.0,240" fill="none" stroke="#37474f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#m37474f)"/>
+<rect x="1050" y="240" width="240" height="220" rx="8" fill="#fde0e0" stroke="#d84a4a" stroke-width="1.8"/>
+<rect x="1050" y="240" width="240" height="28" rx="8" fill="#d84a4a" stroke="#d84a4a" stroke-width="0"/>
+<rect x="1050" y="256" width="240" height="12" rx="0" fill="#d84a4a" stroke="#d84a4a" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#ffffff"><tspan x="1170.0" y="254.0">WB stage</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#555555"><tspan x="1170.0" y="292.0">MemtoReg mux</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#555555"><tspan x="1170.0" y="321.0">(inside riscv_core)</tspan></text>
+<polyline points="660,184 660,215 1170.0,215 1170.0,240" fill="none" stroke="#37474f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#m37474f)"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#555555"><tspan x="660" y="490.0">riscv_pkg (package): opcodes, ALUOp / ALU codes, mux encodings, NOP - imported by the modules above</tspan></text>
+</svg>

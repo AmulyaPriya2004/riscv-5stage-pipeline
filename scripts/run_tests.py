@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+# Run test programs on one or more simulator builds and print a summary.
+#
+#   run_tests.py --sim build/sim_w0_0 --sim build/sim_w2_3 tests/directed/hex tests/random/hex
+#
+# Every <name>.hex is loaded into instruction memory. If <name>.data.hex
+# exists it is loaded into data memory. The hazard counters printed by the
+# testbench (+STATS) are added up over all runs, so you can see that every
+# forwarding path, stall and flush was really used.
+
+import argparse
+import glob
+import os
+import re
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+COUNTERS = [
+    ("fwd_ex_mem",   "forward EX/MEM -> EX"),
+    ("fwd_ex_wb",    "forward MEM/WB -> EX"),
+    ("fwd_id",       "forward EX/MEM -> ID (branch)"),
+    ("load_use",     "load-use stall"),
+    ("br_stall_ex",  "branch stall, ALU result in EX"),
+    ("br_stall_mem", "branch stall, load in MEM"),
+    ("flush",        "IF.Flush (taken branch / jump)"),
+    ("imem_wait",    "instruction memory wait cycles"),
+    ("dmem_wait",    "data memory wait cycles"),
+]
+
+
+def find_programs(paths):
+    programs = []
+    for p in paths:
+        if os.path.isdir(p):
+            files = sorted(glob.glob(os.path.join(p, "*.hex")))
+        else:
+            files = [p]
+        programs += [f for f in files if not f.endswith(".data.hex")]
+    return programs
+
+
+def run_one(sim, program):
+    cmd = ["vvp", "-n", sim, f"+HEX={program}", "+STATS"]
+    data = program[:-len(".hex")] + ".data.hex"
+    if os.path.exists(data):
+        cmd.append(f"+DHEX={data}")
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=900).stdout
+    except subprocess.TimeoutExpired:
+        out = ""
+
+    result = next((l for l in out.splitlines() if l.startswith(("PASS", "FAIL"))), None)
+    if result is None:
+        result = f"FAIL  {program}  (simulator gave no result)"
+    checker_errors = sum(1 for l in out.splitlines() if l.startswith("ERROR"))
+    if checker_errors:
+        result = result.replace("PASS", "FAIL", 1) + f"  [{checker_errors} checker errors]"
+    stats = {}
+    for line in out.splitlines():
+        if line.startswith("STATS"):
+            stats = {k: int(v) for k, v in re.findall(r"(\w+)=(\d+)", line)}
+    return sim, program, result.startswith("PASS"), result, stats
+
+
+def main():
+    parser = argparse.ArgumentParser(description="run test programs on the core")
+    parser.add_argument("--sim", action="append", required=True, help="compiled simulator (can be given more than once)")
+    parser.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
+    parser.add_argument("-v", "--verbose", action="store_true", help="print every result")
+    parser.add_argument("paths", nargs="+", help="hex files or folders with hex files")
+    args = parser.parse_args()
+
+    programs = find_programs(args.paths)
+    if not programs:
+        print("no programs found")
+        return 1
+
+    jobs = [(s, p) for s in args.sim for p in programs]
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        results = list(pool.map(lambda j: run_one(*j), jobs))
+
+    # ---- results ----
+    suites = {}
+    failed = []
+    totals = {name: 0 for name, _ in COUNTERS}
+    for sim, program, ok, line, stats in results:
+        suite = os.path.dirname(os.path.dirname(program)) or os.path.dirname(program)
+        key = (suite, os.path.basename(sim))
+        passed, total = suites.get(key, (0, 0))
+        suites[key] = (passed + ok, total + 1)
+        if not ok:
+            failed.append(f"{os.path.basename(sim):12s} {line}")
+        if args.verbose:
+            print(f"{os.path.basename(sim):12s} {line}")
+        for name in totals:
+            totals[name] += stats.get(name, 0)
+
+    print()
+    print(f"{'suite':28s} {'simulator':14s} {'passed':>10s}")
+    print("-" * 54)
+    for (suite, sim), (passed, total) in sorted(suites.items()):
+        mark = "" if passed == total else "   <-- FAIL"
+        print(f"{suite:28s} {sim:14s} {passed:>4d} / {total:<4d}{mark}")
+
+    print()
+    print("Hazard coverage (summed over all runs):")
+    for name, text in COUNTERS:
+        note = "" if totals[name] > 0 else "   <-- never happened"
+        print(f"  {text:34s} {totals[name]:>10d}{note}")
+
+    print()
+    if failed:
+        print(f"{len(failed)} of {len(results)} runs FAILED:")
+        for f in failed:
+            print("  " + f)
+        return 1
+    print(f"All {len(results)} runs passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

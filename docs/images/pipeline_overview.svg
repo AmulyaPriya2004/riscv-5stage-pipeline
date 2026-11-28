@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="400" viewBox="0 0 1300 400">
+<defs><marker id="m1565c0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1565c0"/></marker><marker id="m2e7d32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/></marker><marker id="m37474f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker><marker id="m8e24aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8e24aa"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="650" y="28.0">Pipeline overview</tspan></text>
+<rect x="30" y="60" width="205" height="190" rx="10" fill="#e7f5d9" stroke="#6aaa3a" stroke-width="2"/>
+<rect x="30" y="60" width="205" height="34" rx="10" fill="#6aaa3a" stroke="#6aaa3a" stroke-width="0"/>
+<rect x="30" y="80" width="205" height="14" rx="0" fill="#6aaa3a" stroke="#6aaa3a" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#ffffff"><tspan x="132.5" y="77.0">IF  Fetch</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="46" y="116.0">- PC register</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="46" y="140.0">- instruction memory</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="46" y="164.0">- pc + 4</tspan></text>
+<rect x="243" y="60" width="22" height="190" rx="3" fill="#455a64" stroke="#263238" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#ffffff" transform="rotate(-90 254.0 155.0)"><tspan x="254.0" y="155.0">IF/ID</tspan></text>
+<polyline points="235,155 243,155" fill="none" stroke="#37474f" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m37474f)"/>
+<polyline points="265,155 278,155" fill="none" stroke="#37474f" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m37474f)"/>
+<rect x="278" y="60" width="205" height="190" rx="10" fill="#ececec" stroke="#8d8d8d" stroke-width="2"/>
+<rect x="278" y="60" width="205" height="34" rx="10" fill="#8d8d8d" stroke="#8d8d8d" stroke-width="0"/>
+<rect x="278" y="80" width="205" height="14" rx="0" fill="#8d8d8d" stroke="#8d8d8d" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#ffffff"><tspan x="380.5" y="77.0">ID  Decode</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="294" y="116.0">- control unit</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="294" y="140.0">- register file read</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="294" y="164.0">- immediate generator</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="294" y="188.0">- branch compare + target</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="294" y="212.0">- hazard detection</tspan></text>
+<rect x="491" y="60" width="22" height="190" rx="3" fill="#455a64" stroke="#263238" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#ffffff" transform="rotate(-90 502.0 155.0)"><tspan x="502.0" y="155.0">ID/EX</tspan></text>
+<polyline points="483,155 491,155" fill="none" stroke="#37474f" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m37474f)"/>
+<polyline points="513,155 526,155" fill="none" stroke="#37474f" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m37474f)"/>
+<rect x="526" y="60" width="205" height="190" rx="10" fill="#dbeafb" stroke="#2f7fd1" stroke-width="2"/>
+<rect x="526" y="60" width="205" height="34" rx="10" fill="#2f7fd1" stroke="#2f7fd1" stroke-width="0"/>
+<rect x="526" y="80" width="205" height="14" rx="0" fill="#2f7fd1" stroke="#2f7fd1" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#ffffff"><tspan x="628.5" y="77.0">EX  Execute</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="542" y="116.0">- forwarding muxes</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="542" y="140.0">- ALU control</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="542" y="164.0">- ALU</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="542" y="188.0">- jal/jalr link value</tspan></text>
+<rect x="739" y="60" width="22" height="190" rx="3" fill="#455a64" stroke="#263238" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#ffffff" transform="rotate(-90 750.0 155.0)"><tspan x="750.0" y="155.0">EX/MEM</tspan></text>
+<polyline points="731,155 739,155" fill="none" stroke="#37474f" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m37474f)"/>
+<polyline points="761,155 774,155" fill="none" stroke="#37474f" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m37474f)"/>
+<rect x="774" y="60" width="205" height="190" rx="10" fill="#fff4c7" stroke="#d9a400" stroke-width="2"/>
+<rect x="774" y="60" width="205" height="34" rx="10" fill="#d9a400" stroke="#d9a400" stroke-width="0"/>
+<rect x="774" y="80" width="205" height="14" rx="0" fill="#d9a400" stroke="#d9a400" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#ffffff"><tspan x="876.5" y="77.0">MEM  Memory</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="790" y="116.0">- data memory access</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="790" y="140.0">- byte enables</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="790" y="164.0">- load sign extension</tspan></text>
+<rect x="987" y="60" width="22" height="190" rx="3" fill="#455a64" stroke="#263238" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#ffffff" transform="rotate(-90 998.0 155.0)"><tspan x="998.0" y="155.0">MEM/WB</tspan></text>
+<polyline points="979,155 987,155" fill="none" stroke="#37474f" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m37474f)"/>
+<polyline points="1009,155 1022,155" fill="none" stroke="#37474f" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#m37474f)"/>
+<rect x="1022" y="60" width="205" height="190" rx="10" fill="#fde0e0" stroke="#d84a4a" stroke-width="2"/>
+<rect x="1022" y="60" width="205" height="34" rx="10" fill="#d84a4a" stroke="#d84a4a" stroke-width="0"/>
+<rect x="1022" y="80" width="205" height="14" rx="0" fill="#d84a4a" stroke="#d84a4a" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#ffffff"><tspan x="1124.5" y="77.0">WB  Write back</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="1038" y="116.0">- MemtoReg mux</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="1038" y="140.0">- register file write</tspan></text>
+<polyline points="378,250 378,290 132,290 132,252" fill="none" stroke="#2e7d32" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m2e7d32)"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#2e7d32"><tspan x="255" y="302.0">branch / jump target (1 cycle penalty)</tspan></text>
+<polyline points="1150,250 1150,330 378,330 378,252" fill="none" stroke="#8e24aa" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m8e24aa)"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#8e24aa"><tspan x="764" y="342.0">write back to the register file</tspan></text>
+<polyline points="890,250 890,300 640,300 640,252" fill="none" stroke="#1565c0" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m1565c0)"/>
+<polyline points="1140,250 1140,312 660,312 660,252" fill="none" stroke="#1565c0" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m1565c0)"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"><tspan x="900" y="278.0">forwarding EX/MEM -&gt; EX</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#1565c0"><tspan x="900" y="278.0">forwarding EX/MEM -&gt; EX</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#ffffff" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"><tspan x="1010" y="322.0">forwarding MEM/WB -&gt; EX</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#1565c0"><tspan x="1010" y="322.0">forwarding MEM/WB -&gt; EX</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#444444"><tspan x="650" y="375.0">Single issue, in order. Forwarding, load-use stall, branch stalls and flush are handled by the forwarding unit and the hazard detection unit.</tspan></text>
+</svg>

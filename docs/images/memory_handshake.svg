@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="834" height="470" viewBox="0 0 834 470">
+<defs></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="457.0" y="26.0">Memory handshake (data memory, WAIT_STATES = 2)</tspan></text>
+<rect x="150" y="55" width="92" height="330" rx="0" fill="#ede4f7" stroke="#ede4f7" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#6a3fb5"><tspan x="196.0" y="400.0">wait</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#555555"><tspan x="196.0" y="48.0">1</tspan></text>
+<rect x="242" y="55" width="92" height="330" rx="0" fill="#ede4f7" stroke="#ede4f7" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#6a3fb5"><tspan x="288.0" y="400.0">wait</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#555555"><tspan x="288.0" y="48.0">2</tspan></text>
+<rect x="334" y="55" width="92" height="330" rx="0" fill="#dff3d6" stroke="#dff3d6" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#2e7d32"><tspan x="380.0" y="400.0">done</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#555555"><tspan x="380.0" y="48.0">3</tspan></text>
+<rect x="426" y="55" width="92" height="330" rx="0" fill="#ede4f7" stroke="#ede4f7" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#6a3fb5"><tspan x="472.0" y="400.0">wait</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#555555"><tspan x="472.0" y="48.0">4</tspan></text>
+<rect x="518" y="55" width="92" height="330" rx="0" fill="#ede4f7" stroke="#ede4f7" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#6a3fb5"><tspan x="564.0" y="400.0">wait</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#555555"><tspan x="564.0" y="48.0">5</tspan></text>
+<rect x="610" y="55" width="92" height="330" rx="0" fill="#dff3d6" stroke="#dff3d6" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#2e7d32"><tspan x="656.0" y="400.0">done</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#555555"><tspan x="656.0" y="48.0">6</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#555555"><tspan x="748.0" y="48.0">7</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#555555"><tspan x="140" y="48.0">cycle</tspan></text>
+<polyline points="150,55 150,385" fill="none" stroke="#cfcfcf" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3,4"/>
+<polyline points="242,55 242,385" fill="none" stroke="#cfcfcf" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3,4"/>
+<polyline points="334,55 334,385" fill="none" stroke="#cfcfcf" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3,4"/>
+<polyline points="426,55 426,385" fill="none" stroke="#cfcfcf" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3,4"/>
+<polyline points="518,55 518,385" fill="none" stroke="#cfcfcf" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3,4"/>
+<polyline points="610,55 610,385" fill="none" stroke="#cfcfcf" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3,4"/>
+<polyline points="702,55 702,385" fill="none" stroke="#cfcfcf" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3,4"/>
+<polyline points="794,55 794,385" fill="none" stroke="#cfcfcf" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3,4"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="135" y="80.0">clk</tspan></text>
+<polyline points="150,94 150,66 196.0,66 196.0,94 242,94 242,94 242,66 288.0,66 288.0,94 334,94 334,94 334,66 380.0,66 380.0,94 426,94 426,94 426,66 472.0,66 472.0,94 518,94 518,94 518,66 564.0,66 564.0,94 610,94 610,94 610,66 656.0,66 656.0,94 702,94 702,94 702,66 748.0,66 748.0,94 794,94" fill="none" stroke="#37474f" stroke-width="1.8" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="135" y="130.0">req</tspan></text>
+<polyline points="150,116 242,116 242,116 334,116 334,116 426,116 426,116 518,116 518,116 610,116 610,116 702,116 702,144 794,144" fill="none" stroke="#37474f" stroke-width="2" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="135" y="175.0">we</tspan></text>
+<polyline points="150,189 242,189 242,189 334,189 334,189 426,189 426,161 518,161 518,161 610,161 610,161 702,161 702,189 794,189" fill="none" stroke="#37474f" stroke-width="2" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="135" y="220.0">addr</tspan></text>
+<polygon points="155,207 421,207 426,220 421,233 155,233 150,220" fill="#ffffff" stroke="#37474f" stroke-width="1.6" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="288.0" y="220.0">A0</tspan></text>
+<polygon points="431,207 697,207 702,220 697,233 431,233 426,220" fill="#ffffff" stroke="#37474f" stroke-width="1.6" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="564.0" y="220.0">A1</tspan></text>
+<polyline points="702,220 794,220" fill="none" stroke="#9e9e9e" stroke-width="1.5" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="135" y="265.0">wdata</tspan></text>
+<polyline points="150,265 426,265" fill="none" stroke="#9e9e9e" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="431,252 697,252 702,265 697,278 431,278 426,265" fill="#ffffff" stroke="#37474f" stroke-width="1.6" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="564.0" y="265.0">W1</tspan></text>
+<polyline points="702,265 794,265" fill="none" stroke="#9e9e9e" stroke-width="1.5" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="135" y="310.0">ready</tspan></text>
+<polyline points="150,324 242,324 242,324 334,324 334,296 426,296 426,324 518,324 518,324 610,324 610,296 702,296 702,324 794,324" fill="none" stroke="#2e7d32" stroke-width="2" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="end" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="135" y="355.0">rdata</tspan></text>
+<polyline points="150,355 334,355" fill="none" stroke="#9e9e9e" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="339,342 421,342 426,355 421,368 339,368 334,355" fill="#ffffff" stroke="#2e7d32" stroke-width="1.6" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="380.0" y="355.0">D0</tspan></text>
+<polyline points="426,355 794,355" fill="none" stroke="#9e9e9e" stroke-width="1.5" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#444444"><tspan x="40" y="430.0">Read: the core keeps req and addr stable until ready. rdata is valid in the cycle where ready = 1 (cycle 3).</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#444444"><tspan x="40" y="450.0">Write: the data is written at the clock edge at the end of the ready cycle (cycle 6). With WAIT_STATES = 0, ready comes in the same cycle as req.</tspan></text>
+</svg>

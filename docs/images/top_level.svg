@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470">
+<defs><marker id="m37474f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker><marker id="m6aaa3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6aaa3a"/></marker><marker id="md9a400" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9a400"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="500" y="26.0">Top level (riscv_top)</tspan></text>
+<rect x="20" y="50" width="960" height="395" rx="12" fill="#fafafa" stroke="#9e9e9e" stroke-width="1.5" stroke-dasharray="8,5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" dominant-baseline="middle" font-weight="bold" style="" fill="#616161"><tspan x="40" y="70.0">riscv_top</tspan></text>
+<rect x="330" y="95" width="340" height="300" rx="10" fill="#ffffff" stroke="#37474f" stroke-width="2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="500" y="117.0">riscv_core</tspan></text>
+<rect x="345" y="135" width="58" height="210" rx="6" fill="#e7f5d9" stroke="#6aaa3a" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#6aaa3a"><tspan x="374" y="240.0">IF</tspan></text>
+<rect x="408" y="135" width="58" height="210" rx="6" fill="#ececec" stroke="#8d8d8d" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#8d8d8d"><tspan x="437" y="240.0">ID</tspan></text>
+<rect x="471" y="135" width="58" height="210" rx="6" fill="#dbeafb" stroke="#2f7fd1" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#2f7fd1"><tspan x="500" y="240.0">EX</tspan></text>
+<rect x="534" y="135" width="58" height="210" rx="6" fill="#fff4c7" stroke="#d9a400" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#d9a400"><tspan x="563" y="240.0">MEM</tspan></text>
+<rect x="597" y="135" width="58" height="210" rx="6" fill="#fde0e0" stroke="#d84a4a" stroke-width="1.5"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#d84a4a"><tspan x="626" y="240.0">WB</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#555555"><tspan x="500" y="370.0">5-stage pipeline</tspan></text>
+<rect x="30" y="150" width="185" height="150" rx="6" fill="#ede4f7" stroke="#6a3fb5" stroke-width="1.6"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="122.5" y="217.8">instr_mem</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#555555"><tspan x="122.5" y="236.0">WAIT_STATES = IMEM_WAIT</tspan></text>
+<rect x="785" y="150" width="185" height="150" rx="6" fill="#ede4f7" stroke="#6a3fb5" stroke-width="1.6"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="877.5" y="217.8">data_mem</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#555555"><tspan x="877.5" y="236.0">WAIT_STATES = DMEM_WAIT</tspan></text>
+<polyline points="345,195 215,195" fill="none" stroke="#6aaa3a" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m6aaa3a)"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#333333"><tspan x="272" y="168.4">imem_req</tspan><tspan x="272" y="181.6">imem_addr</tspan></text>
+<polyline points="215,260 345,260" fill="none" stroke="#6aaa3a" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#m6aaa3a)"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#333333"><tspan x="272" y="275.4">imem_rdata</tspan><tspan x="272" y="288.6">imem_ready</tspan></text>
+<polyline points="655,195 785,195" fill="none" stroke="#d9a400" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#md9a400)"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#333333"><tspan x="720" y="148.0">dmem_req, dmem_we</tspan><tspan x="720" y="160.0">dmem_be, dmem_addr</tspan><tspan x="720" y="172.0">dmem_wdata</tspan></text>
+<polyline points="785,260 655,260" fill="none" stroke="#d9a400" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#md9a400)"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#333333"><tspan x="720" y="275.4">dmem_rdata</tspan><tspan x="720" y="288.6">dmem_ready</tspan></text>
+<polyline points="500,40 500,95" fill="none" stroke="#37474f" stroke-width="2" stroke-linejoin="round" marker-end="url(#m37474f)"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="520" y="60.0">clk, rst</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#555555"><tspan x="500" y="425.0">The testbench loads programs into the memories with $readmemh.  Both ports use the same req / ready handshake.</tspan></text>
+</svg>

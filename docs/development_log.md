@@ -1,0 +1,114 @@
+# Development log
+
+What was built, in the order it was done, and why. Newest at the bottom.
+
+## Step 1: first working pipeline
+
+**Goal:** a five-stage RV32I pipeline in simple SystemVerilog, one file per module, following
+*Computer Organization and Design, RISC-V Edition* (Patterson & Hennessy), ready for GitHub.
+
+**Decisions**
+
+| Topic | Choice | Reason |
+|-------|--------|--------|
+| Instruction set | 37 RV32I instructions; `fence`, `ecall`, `ebreak`, CSRs decode as nop | the whole user-level integer set without the system part, which needs traps / CSRs |
+| Branches | resolved in EX, predict not taken, 2-cycle flush | simplest correct version to start with |
+| Memories | separate instruction / data ports, req/ready handshake, `WAIT_STATES` parameter | needed for "request/response timing and wait-state handling" |
+| Waiting | freeze the whole pipeline while a memory is not ready | simple and always correct |
+| Register file | write on the clock edge + pass-through to the read ports | same effect as the book's "write first half, read second half" |
+| Simulator | Icarus Verilog 12, Verilator 5 for lint | free and installed |
+| Test end | store to TOHOST `0xFFC`, value 1 = pass, `(n << 1) \| 1` = check n failed | same idea as riscv-tests |
+
+**Built:** `alu`, `regfile`, `imm_gen`, `decoder` (single decoder), `branch_unit`,
+`forwarding_unit`, `hazard_unit`, `load_store_unit`, `riscv_core` (pipeline registers inside),
+memory models, `riscv_top`, `tb_top`, `tb_alu`, `tb_regfile`, and 7 assembly tests.
+
+**Problems and fixes**
+
+- `fib_test` with fib(15) took about 33,000 cycles with no wait states and timed out with wait
+  states. Changed to fib(12).
+- Icarus printed `sorry: constant selects in always_* processes are not currently supported` for
+  `load_store_unit` and `imm_gen`. Rewrote those parts with `assign` statements (also easier to read).
+- Verilator `-Wall` warned about unused address bits in the memories and unused instruction bits in
+  the decoder. Added `lint_off` comments around exactly those signals.
+
+**Result:** all tests passed with 0 and 2/3 wait states. Turning off forwarding, the load-use stall,
+the branch flush or the register file bypass made the related tests fail.
+
+## Step 2: matching the book's final datapath (Figure 4.62)
+
+**Goal:** make the architecture look like the book's final datapath.
+
+**Decisions** (asked and agreed)
+
+| Question | Answer |
+|----------|--------|
+| Separate files for the pipeline registers? | yes: `if_id_reg`, `id_ex_reg`, `ex_mem_reg`, `mem_wb_reg` (+ `pc_reg`) |
+| Control style | book style: `control` (main control, ALUOp) + `alu_control` |
+
+**Changes**
+
+- Branch comparator and target adder moved from EX to ID. A taken branch now costs 1 cycle.
+- IF.Flush only clears IF/ID.
+- The hazard unit got two new stall cases for branches whose operands are not ready
+  (ALU result in EX: 1 stall, load: 2 stalls). The book describes them in the text.
+- The forwarding unit got ID forwarding (EX/MEM -> comparator).
+- The "0" mux in front of ID/EX became the `bubble` input of `id_ex_reg`.
+- `decoder.sv` was replaced by `control.sv` + `alu_control.sv`.
+- `riscv_core.sv` now only connects the blocks, with stage prefixes on every signal.
+- New test `branch_hazard_test`.
+
+**Result:** all tests passed. Simple tests got a little slower (`alu_test` 141 -> 167 cycles,
+because every `CHECK` is a branch right after a `li`), branch-heavy code got faster
+(`fib_test` 9975 -> 9333 cycles). Turning off EX forwarding, ID forwarding, the load-use stall,
+either branch stall or IF.Flush made tests fail.
+
+## Step 3: full verification
+
+**Goal:** test everything, at every level.
+
+**Changes**
+
+- Folders: `tb/unit/` for unit testbenches, `tests/directed/`, `tests/riscv-tests/`, `tests/random/`.
+- 11 unit testbenches, one per RTL module (about 55,000 checks).
+- 38 official rv32ui compliance tests with our own `riscv_test.h` (no CSRs / ecall). `fence_i` left
+  out. Shared linker script: code at `0x0`, data at `0x2000`.
+- Random test generator with its own RV32I model, 20 seeds.
+- `tb_top`: data memory loading (`+DHEX`), memory protocol checker, x0 checker, hazard counters
+  (`+STATS`), timeout plusarg.
+- `scripts/run_tests.py`: runs every program on several simulator builds in parallel, prints a
+  summary per suite and the summed hazard coverage.
+- Makefile targets: `unit`, `directed`, `compliance`, `random`, `test`, `sweep` (6 wait-state
+  settings), `regress`.
+
+**Problems and fixes**
+
+- Icarus does not support assigning a whole array with `'{...}`. Filled those arrays element by
+  element.
+- `tb_alu_control` found a real RTL problem: `instr[30]` was used for every R-type funct3, so
+  reserved encodings got a wrong ALU operation. `alu_control` now only uses it for `sub` / `sra`.
+- The runner's `--sims` option swallowed the test folders. Changed to a repeatable `--sim`.
+- Mutation check: a `jalr` that keeps bit 0 was not caught by any test, because the instruction
+  memory ignores the low address bits. Added check 21 to `branch_test` (`auipc` compared with an
+  absolute address, since `la` is PC-relative and would be wrong in the same way).
+- Checker messages were hidden behind the program's FAIL line. The runner now adds
+  `[n checker errors]` to the result.
+
+**Result:** `make regress`: lint clean, 11/11 unit testbenches, 396/396 program runs. All 12 injected
+bugs were caught.
+
+## Step 4: documentation
+
+**Goal:** document everything, with colored block diagrams.
+
+- `docs/` with pages for the architecture, hazards, memory interface, verification and this log.
+- Diagrams are SVG files drawn by `docs/diagrams/make_diagrams.py`, one color per pipeline stage
+  (IF green, ID gray, EX blue, MEM yellow, WB red), so they can be changed together with the design.
+
+## Ideas for later
+
+- Exceptions and a few CSRs (`mcause`, `mepc`, `mtvec`) to run the standard riscv-tests environment.
+- A small buffer for finished memory requests, so a frozen pipeline does not send them again.
+- Synchronous-read memories for FPGA block RAM, and an FPGA build.
+- Static branch prediction (backward taken) or a small BTB.
+- The M extension (multiply / divide).
