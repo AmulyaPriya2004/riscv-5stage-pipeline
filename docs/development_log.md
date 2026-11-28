@@ -12,7 +12,7 @@ What was built, in the order it was done, and why. Newest at the bottom.
 | Topic | Choice | Reason |
 |-------|--------|--------|
 | Instruction set | 37 RV32I instructions; `fence`, `ecall`, `ebreak`, CSRs decode as nop | the whole user-level integer set without the system part, which needs traps / CSRs |
-| Branches | resolved in EX, predict not taken, 2-cycle flush | simplest correct version to start with |
+| Branches | resolved in EX, fetch continues at `pc + 4`, 2-cycle flush when taken | simplest correct version to start with |
 | Memories | separate instruction / data ports, req/ready handshake, `WAIT_STATES` parameter | needed for "request/response timing and wait-state handling" |
 | Waiting | freeze the whole pipeline while a memory is not ready | simple and always correct |
 | Register file | write on the clock edge + pass-through to the read ports | same effect as the book's "write first half, read second half" |
@@ -169,9 +169,20 @@ taken branches and calls cost the most in C code; deciding branches in ID saves 
 but costs 3.5-5.5 % for the test programs; instruction memory wait states multiply the CPI by
 (N + 1), while data memory wait states add little and are hidden when both memories are slow.
 
+## Step 8: instruction set reference
+
+- `docs/instruction_set.md`: every supported instruction with format, opcode / funct3 / funct7,
+  operation, cycle count and the tests that check it, plus the instruction formats, how decoding
+  works, unsupported instructions and pseudo-instructions. All 37 encodings were checked against
+  the GNU assembler.
+- Checked in simulation what unsupported instructions do: `fence`, `fence.i`, `ecall`, CSR
+  instructions do nothing, but M-extension instructions are not detected (`mul` runs as `add`),
+  which is now documented.
+- The branch handling stays as it is (fetch `pc + 4`, decide branches in ID); the ideas for
+  changing it were removed from the docs.
+
 ## Ideas for later
 
 - Exceptions and a few CSRs (`mcause`, `mepc`, `mtvec`) to run the standard riscv-tests environment.
 - Synchronous-read memories for FPGA block RAM, and an FPGA build.
-- Static branch prediction (backward taken) or a small BTB.
 - The M extension (multiply / divide).

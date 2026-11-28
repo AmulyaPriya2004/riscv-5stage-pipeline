@@ -169,8 +169,6 @@ These are ideas with the numbers above as motivation. None of them is built or m
 
 | Idea | Targets | Expected effect |
 |------|---------|-----------------|
-| Static prediction "backward branches taken" | flushes of loop branches | part of the 0.04-0.26 flush CPI |
-| Branch target buffer | flushes of all taken branches and jumps | most of the flush CPI, more hardware |
 | Instruction cache / prefetch buffer | instruction memory wait states | the (N + 1) factor above |
 | Instruction scheduling in the compiler | branch stalls, load-use stalls | most of the 0.06-0.16 branch stall CPI |
 | M extension (`mul` / `div`) | `libgcc` calls in C code | fewer instructions, not a lower CPI |

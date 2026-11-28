@@ -63,7 +63,7 @@ The branch is decided in ID, like in the book's final datapath:
 - `branch_unit` compares the two register values (all six branch types).
 - `id_take` = branch taken, or `jal`, or `jalr`.
 
-The core always fetches `pc + 4` next (predict not taken). When `id_take` is high, the PC loads
+The core always fetches `pc + 4` next. When `id_take` is high, the PC loads
 the target and IF.Flush turns the instruction fetched in the same cycle into a nop. A taken branch
 or a jump costs 1 cycle.
 

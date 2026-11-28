@@ -26,7 +26,8 @@ EX and a hazard detection unit in ID.
 ![Datapath](docs/images/datapath.svg)
 
 37 RV32I instructions are supported: all ALU, load, store, branch and jump instructions plus `lui`
-and `auipc`. `fence`, `ecall`, `ebreak` and CSR instructions decode as `nop`.
+and `auipc`. `fence`, `ecall`, `ebreak` and CSR instructions decode as `nop`. The full list with
+encodings, operations and cycle counts is in [docs/instruction_set.md](docs/instruction_set.md).
 
 | Event | Lost cycles |
 |-------|------------:|
@@ -59,6 +60,7 @@ the cycles in C code. Details: [docs/performance.md](docs/performance.md).
 |------|----------|
 | [How to simulate and implement](docs/simulation_and_implementation.md) | tools, running tests, waveforms, your own programs, Verilator, synthesis / FPGA |
 | [Performance analysis](docs/performance.md) | CPI, where the cycles go, branches in ID vs EX, effect of memory wait states |
+| [Instruction set](docs/instruction_set.md) | all 37 instructions: encoding, operation, cycles, tests; unsupported instructions |
 | [Architecture](docs/architecture.md) | stages, every module and its ports, control signals, naming rules, memory map |
 | [Hazards](docs/hazards.md) | forwarding, stalls, flush and memory freeze, with cycle-by-cycle diagrams |
 | [Memory interface](docs/memory_interface.md) | request / ready handshake, timing, byte lanes |

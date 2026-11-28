@@ -177,6 +177,9 @@ ALU operation codes (`riscv_pkg.sv`): the low 3 bits are funct3 and bit 3 is `in
 | Upper imm.   | `lui auipc` |
 
 37 instructions. `fence`, `ecall`, `ebreak` and the CSR instructions decode as `nop`.
+M-extension instructions (`mul`, `div`, ...) are not detected and must not be used.
+Every instruction with its encoding, operation, cycle count and tests is in
+[instruction_set.md](instruction_set.md).
 
 ## Naming rules in the RTL
 

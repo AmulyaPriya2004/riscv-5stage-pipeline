@@ -4,6 +4,7 @@
 |------|----------|
 | [simulation_and_implementation.md](simulation_and_implementation.md) | **start here**: install the tools, run tests, waveforms, your own program, C programs (Hello World), Verilator, synthesis and FPGA steps |
 | [performance.md](performance.md) | CPI counter, where the cycles go, branches in ID vs EX, memory wait states, ideas to make it faster |
+| [instruction_set.md](instruction_set.md) | all 37 instructions: formats, encodings, operations, cycles, which tests check them, unsupported and pseudo-instructions |
 | [architecture.md](architecture.md) | stages, datapath, every module and its ports, control signals, naming rules, memory map, limitations |
 | [hazards.md](hazards.md) | forwarding, load-use stall, branches in ID, branch stalls, memory freeze, priority, with cycle diagrams |
 | [memory_interface.md](memory_interface.md) | request / ready handshake, timing, byte lanes, memory models |
