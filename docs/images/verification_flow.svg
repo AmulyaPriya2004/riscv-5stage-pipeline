@@ -77,5 +77,5 @@
 <text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#444444"><tspan x="35" y="600.0">Directed corner cases + random inputs against reference models  (about 55,000 checks).</tspan></text>
 <rect x="1085" y="532" width="195" height="60" rx="6" fill="#ffebee" stroke="#d32f2f" stroke-width="1.6"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="1182.5" y="556.0">Mutation check</tspan></text>
-<text font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#555555"><tspan x="1182.5" y="571.8">19 injected bugs, all caught</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#555555"><tspan x="1182.5" y="571.8">21 injected bugs, all caught</tspan></text>
 </svg>

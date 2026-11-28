@@ -9,7 +9,11 @@
 //                      +VCD                         dump build/wave.vcd
 //                      +MAX_CYCLES=n                timeout (default 200000)
 //                      +RESET_AT=n                  reset the core again after n cycles
-//                                                   (the program then starts over)
+//                                                   (the program then starts over; a
+//                                                   "RESET applied=0/1" line says if the
+//                                                   reset happened before the program ended)
+//                      +SELFTEST_BE_X               self-test of the testbench: forces an
+//                                                   unknown byte enable, the run must FAIL
 //
 // End of a program: it stores its result to TOHOST (0xFFC) with sw.
 // 1 means pass, anything else is (check << 1) | 1. The run ends when that
@@ -25,7 +29,9 @@
 //  - register x0 must stay zero
 //  - TOHOST must be written with all 4 byte enables, CONSOLE with byte 0
 //  - while reset is high there is no data request and no retire pulse
-//  - the core's valid bits match the testbench's own copy of the pipeline
+//  - every cycle: the core's valid bit in WB and its retire output match the
+//    testbench's own copy of the pipeline
+//  - a finished fetch that is kept (IF/ID held) is not requested again
 
 module tb_top;
 
@@ -65,6 +71,7 @@ module tb_top;
   bit    stats;
   int    max_cycles = 200000;
   int    reset_at   = 0;
+  bit    reset_applied = 0;
   int    cycles     = 0;
   int    errors     = 0;
 
@@ -96,6 +103,10 @@ module tb_top;
     if ($value$plusargs("DHEX=%s", data_file))
       $readmemh(data_file, dut.u_dmem.mem);
 
+    // self-test of the TOHOST check: an unknown value on one byte enable
+    if ($test$plusargs("SELFTEST_BE_X"))
+      force dut.dmem_be = 4'b111x;
+
     // release reset on a falling edge, away from the rising edge the design uses
     repeat (3) @(posedge clk);
     @(negedge clk);
@@ -104,12 +115,18 @@ module tb_top;
     // optional second reset in the middle of the program. The program starts
     // over, so its initial data is loaded again (a reset does not restore
     // memory contents, and some programs expect their initial data).
+    // The console output also starts over (only the run after the reset counts).
     if (reset_at > 0) begin
       repeat (reset_at) @(posedge clk);
       @(negedge clk);
       rst = 1'b1;
+      reset_applied = 1;
       if (data_file != "")
         $readmemh(data_file, dut.u_dmem.mem);
+      if (console_fd != 0) begin
+        $fclose(console_fd);
+        console_fd = $fopen(console_file, "w");
+      end
       repeat (2) @(negedge clk);
       rst = 1'b0;
     end
@@ -162,16 +179,26 @@ module tb_top;
     logic pipe_write, uses_rs1, uses_rs2;
     pipe_write = dut.u_core.pipe_write;
 
+    // --- the core must agree with the testbench copy, every cycle ---
+    if ((tag_wb == T_REAL) !== (dut.u_core.wb_valid === 1'b1)) begin
+      $display("ERROR: valid bit in WB does not match the testbench (cycle %0d)", cycles);
+      errors++;
+    end
+    if (retire !== (pipe_write && tag_wb == T_REAL)) begin
+      $display("ERROR: retire is %b, expected %b (cycle %0d)", retire,
+               pipe_write && tag_wb == T_REAL, cycles);
+      errors++;
+    end
+
     // --- which group this cycle belongs to ---
+    // (instructions are counted from the core's own retire output)
+    if (retire === 1'b1)
+      n_instret++;
     if (!pipe_write) begin
       n_freeze++;
     end else begin
-      if ((tag_wb == T_REAL) !== (dut.u_core.wb_valid === 1'b1)) begin
-        $display("ERROR: valid bit in WB does not match the testbench (cycle %0d)", cycles);
-        errors++;
-      end
       case (tag_wb)
-        T_REAL:     n_instret++;
+        T_REAL:     ;
         T_FILL:     n_fill++;
         T_LOAD_USE: n_lu++;
         T_BRANCH:   n_br++;
@@ -192,10 +219,13 @@ module tb_top;
       tag_id = dut.u_core.if_flush ? T_FLUSH : T_REAL;
 
     // --- hazard counters ---
-    // an operand counts as forwarded only if the instruction in EX really uses it
-    uses_rs1 = dut.u_core.ex_valid && dut.u_core.ex_alu_src_a == 2'd0 &&
+    // an operand counts as forwarded only if the instruction in EX really uses
+    // it: a valid instruction that writes a register or memory (instructions
+    // decoded as nop, such as CSR instructions, do not count)
+    uses_rs1 = dut.u_core.ex_valid && (dut.u_core.ex_reg_write || dut.u_core.ex_mem_write) &&
+               dut.u_core.ex_alu_src_a == 2'd0 &&
                !dut.u_core.ex_link && dut.u_core.ex_alu_op != 2'b01;
-    uses_rs2 = dut.u_core.ex_valid &&
+    uses_rs2 = dut.u_core.ex_valid && (dut.u_core.ex_reg_write || dut.u_core.ex_mem_write) &&
                ((!dut.u_core.ex_alu_src && !dut.u_core.ex_link && dut.u_core.ex_alu_op != 2'b01) ||
                 dut.u_core.ex_mem_write);
     if (pipe_write) begin
@@ -224,12 +254,14 @@ module tb_top;
   logic [31:0] dmem_wdata_q;
   logic [3:0]  dmem_be_q;
   logic        dmem_we_q;
+  logic        fetch_held = 1'b0;   // a finished fetch is kept because IF/ID is held
 
   always @(posedge clk) begin
     if (rst) begin
       // reset cancels any request that was waiting
       imem_waiting <= 1'b0;
       dmem_waiting <= 1'b0;
+      fetch_held   <= 1'b0;
 
       // nothing may be written or finish while reset is high
       if (dut.dmem_req === 1'b1 || retire === 1'b1) begin
@@ -254,6 +286,16 @@ module tb_top;
         $display("ERROR: x0 is %08h (cycle %0d)", dut.u_core.u_regfile.regs[0], cycles);
         errors++;
       end
+
+      // a kept fetch must not be requested again until IF/ID takes it
+      if (fetch_held && dut.imem_req === 1'b1) begin
+        $display("ERROR: instruction fetched again while the last one is kept (cycle %0d)", cycles);
+        errors++;
+      end
+      if (dut.u_core.if_id_write)
+        fetch_held <= 1'b0;
+      else if (dut.imem_req && dut.imem_ready)
+        fetch_held <= 1'b1;
 
       imem_waiting <= dut.imem_req && !dut.imem_ready;
       imem_addr_q  <= dut.imem_addr;
@@ -297,6 +339,8 @@ module tb_top;
       $display("FAIL  %-44s check %0d failed  (imem wait %0d, dmem wait %0d)",
                hex_file, result >> 1, IMEM_WAIT, DMEM_WAIT);
     print_perf();
+    if (reset_at > 0)
+      $display("RESET applied=%0d at=%0d", reset_applied, reset_at);
     if (console_fd != 0)
       $fclose(console_fd);
     $finish;
@@ -328,7 +372,7 @@ module tb_top;
       if (dut.dmem_req && dut.dmem_we && dut.dmem_ready) begin
         // simulation console: print one character
         if (dut.dmem_addr == CONSOLE) begin
-          if (!dut.dmem_be[0]) begin
+          if (dut.dmem_be[0] !== 1'b1) begin
             $display("ERROR: console write without byte 0 (be=%b, cycle %0d)", dut.dmem_be, cycles);
             errors++;
           end else if (console_fd != 0) begin
@@ -341,7 +385,7 @@ module tb_top;
 
         // TOHOST: remember the result, finish when this store retires
         if (dut.dmem_addr == TOHOST) begin
-          if (dut.dmem_be != 4'b1111) begin
+          if (dut.dmem_be !== 4'b1111) begin
             $display("ERROR: TOHOST must be written with sw (be=%b, cycle %0d)", dut.dmem_be, cycles);
             errors++;
             tohost_bad = 1;

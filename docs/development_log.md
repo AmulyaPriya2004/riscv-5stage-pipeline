@@ -239,6 +239,40 @@ the check counts, the port count (172), the `control.sv` comment and the `funct7
 negative runs failed as expected; 136/136 on Verilator with identical numbers; 1,088 performance
 runs with all checks passing.
 
+## Step 10: fixes after the second review
+
+A second independent review (fresh session, same instructions) checked the step 9 fixes. With its
+own RISC-V model and randomly changing memory timing it compared 97,524 finished instructions and
+found **no wrong result** and no wrong-PC fetch, lost load or repeated store. It trusted the CPI
+tables. It found more ways the test flow could give false confidence; all were reproduced first:
+
+| Problem | Fix |
+|---------|-----|
+| The instruction count came from the testbench's own copy of the pipeline, so a broken `retire` output (no pulse for register writes) passed everything, with an identical CSV | `retire` is checked every cycle against the copy, the count comes from real `retire` pulses, the valid bit is also checked while frozen |
+| A simulator error message (a data file that cannot be opened) did not fail a run | any error message fails the run; program files must exist |
+| `perf_report.py` noticed a missing row, but not a whole missing program or wait-state setting | it checks against the full list: every program in the test folders x every setting; suite labels count the real programs |
+| An unknown (X) byte enable on the TOHOST store passed (`!=` instead of `!==`) | four-state checks; `+SELFTEST_BE_X` self-test in `make negative` |
+| `/bin/false` as the simulator made all negative tests "fail as expected" | each negative test has a `.reason` file and must fail for that reason after a real simulator run |
+| Losing the fetch buffer completely went unnoticed (only slower) | the testbench checks that a kept fetch is not requested again |
+| 18 of the 552 reset runs ended before the reset | `RESET applied=0/1` line; such runs are reported as SKIP; C programs added: 576 runs, 558 with a reset |
+| After a reset in the middle, the console file kept the output from before | the console output restarts at the reset |
+| An old `.data.hex` could survive a rebuild of a program without data | the build removes it |
+| `make unit` ignored a fatal error after `PASS`; `make run` exited 0 on FAIL | the real exit status and exactly one PASS line are required |
+| `100000u / 7u` and the struct checks in `c_test` were computed by the compiler | `volatile` operands and a global struct array reached through a run-time index (checked in the disassembly) |
+| The forwarding counter counted instructions decoded as nop (CSR) | only instructions that write a register or memory count |
+
+Docs: the instruction count source, Hello World's 455 cycles, `.expected` files are required for
+printing programs, the random tests (250 choices, 300-331 instructions, registers except `gp`,
+`t5`, `t6`), aligned offsets, four program suites in `make test`, `retire` in the `riscv_top` port
+list, and `fib_test` called assembly, not compiled C.
+
+Mutation check: two more bugs (no `retire` for register writes, fetch buffer never used), so
+21 in total; all caught. The RTL did not change in this step (synthesis is the same).
+
+**Result:** lint clean; 11/11 unit testbenches; 408/408 program runs; 558/558 reset runs with the
+reset applied (+18 skipped); all negative tests fail for their expected reason; 136/136 on
+Verilator; 1,088 performance runs with all checks passing.
+
 ## Ideas for later
 
 - Exceptions and a few CSRs (`mcause`, `mepc`, `mtvec`) to run the standard riscv-tests environment.

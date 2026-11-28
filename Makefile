@@ -8,7 +8,7 @@
 #   make random             random self-checking programs
 #   make test               directed + compliance + random
 #   make sweep              all programs with 6 different wait-state settings
-#   make reset-test         directed + compliance programs with a reset in the middle
+#   make reset-test         directed, compliance and C programs with a reset in the middle
 #   make negative           programs that must FAIL (checks the test flow itself)
 #   make regress            lint + unit + sweep + reset-test + negative
 #   make lint               Verilator lint
@@ -114,14 +114,25 @@ build/unit/%: tb/unit/%.sv $(RTL) | build/unit
 
 # ------------------------------------------------------------ tests
 
+# A unit test passes only if the simulator exits normally, prints exactly one
+# result line, that line is PASS, and there is no error message.
 unit: $(addprefix build/unit/,$(UNIT_TESTS))
 	@fail=0; \
 	for t in $(UNIT_TESTS); do \
-	  out=$$($(VVP) build/unit/$$t); \
-	  echo "$$out" | grep -E "^(PASS|FAIL)|^  "; \
-	  echo "$$out" | grep -q "^PASS" || fail=1; \
+	  out=$$($(VVP) build/unit/$$t 2>&1); code=$$?; \
+	  echo "$$out" | grep -E "^(PASS|FAIL|ERROR|FATAL)|^  "; \
+	  results=$$(echo "$$out" | grep -cE "^(PASS|FAIL)"); \
+	  if [ $$code -ne 0 ] || [ $$results -ne 1 ] || ! echo "$$out" | grep -q "^PASS" || \
+	     echo "$$out" | grep -qE "^(ERROR|FATAL)"; then \
+	    echo "  $$t: not passed (exit code $$code, $$results result lines)"; fail=1; \
+	  fi; \
 	done; \
 	if [ $$fail -eq 0 ]; then echo "All unit tests passed."; else echo "Unit tests FAILED."; exit 1; fi
+
+# make run / wave / hello end with an error (exit status 1) if the program does not pass
+CHECK_LOG = code=$$?; grep -v "Not enough words\|finish called" build/one.log; \
+            [ $$code -eq 0 ] && [ $$(grep -c "^PASS" build/one.log) -eq 1 ] && \
+            ! grep -qE "^(FAIL|ERROR|FATAL)" build/one.log
 
 directed: $(addprefix build/sim_w,$(CONFIGS))
 	$(RUN) $(addprefix --sim ,$^) tests/directed/hex
@@ -136,7 +147,8 @@ c: $(addprefix build/sim_w,$(CONFIGS))
 	$(RUN) $(addprefix --sim ,$^) tests/c/hex
 
 hello: build/sim_w0_0
-	@$(VVP) build/sim_w0_0 +HEX=tests/c/hex/hello.hex +DHEX=tests/c/hex/hello.data.hex | grep -v "readmemh\|finish called"
+	@$(VVP) build/sim_w0_0 +HEX=tests/c/hex/hello.hex +DHEX=tests/c/hex/hello.data.hex > build/one.log 2>&1; \
+		$(CHECK_LOG)
 
 SUITES = tests/directed/hex tests/riscv-tests/hex tests/random/hex tests/c/hex
 
@@ -150,7 +162,7 @@ reset-test: build/sim_w0_0 build/sim_w2_3
 	@for n in $(RESET_POINTS); do \
 	  printf "reset after %3s cycles: " $$n; \
 	  $(RUN) --plusargs "+RESET_AT=$$n" --sim build/sim_w0_0 --sim build/sim_w2_3 \
-	         tests/directed/hex tests/riscv-tests/hex > build/reset_$$n.log || \
+	         tests/directed/hex tests/riscv-tests/hex tests/c/hex > build/reset_$$n.log || \
 	    { echo; tail -20 build/reset_$$n.log; exit 1; }; \
 	  tail -1 build/reset_$$n.log; \
 	done
@@ -158,6 +170,9 @@ reset-test: build/sim_w0_0 build/sim_w2_3
 negative: build/sim_w0_0 build/sim_w2_3
 	$(RUN) --expect-fail --plusargs "+MAX_CYCLES=2000" --sim build/sim_w0_0 --sim build/sim_w2_3 \
 		tests/negative/hex
+	@echo "Self-test of the TOHOST check: an unknown (X) byte enable must fail"
+	$(RUN) --expect-fail --expect-reason "TOHOST was not written with sw" --plusargs "+SELFTEST_BE_X" \
+		--sim build/sim_w0_0 tests/riscv-tests/hex/simple.hex
 
 regress: lint unit sweep reset-test negative
 
@@ -165,7 +180,8 @@ perf: $(addprefix build/sim_w,$(PERF_CONFIGS))
 	$(RUN) $(addprefix --sim ,$^) --csv build/perf.csv $(SUITES) > build/perf_runs.log || \
 		{ tail -30 build/perf_runs.log; exit 1; }
 	@tail -1 build/perf_runs.log
-	python3 scripts/perf_report.py build/perf.csv --images docs/images -o build/perf_report.md
+	python3 scripts/perf_report.py build/perf.csv --programs $(SUITES) --configs "$(PERF_CONFIGS)" \
+		--images docs/images -o build/perf_report.md
 
 lint:
 	$(VERILATOR) --lint-only -Wall --top-module riscv_top $(RTL)
@@ -196,12 +212,14 @@ synth-xilinx: | build
 	@echo "Full report: build/synth_xilinx_stat.txt"
 
 run: build/sim_w0_0
-	$(VVP) build/sim_w0_0 +HEX=$(PROG) +TRACE +STATS \
-		$(if $(wildcard $(PROG:.hex=.data.hex)),+DHEX=$(PROG:.hex=.data.hex))
+	@$(VVP) build/sim_w0_0 +HEX=$(PROG) +TRACE +STATS \
+		$(if $(wildcard $(PROG:.hex=.data.hex)),+DHEX=$(PROG:.hex=.data.hex)) > build/one.log 2>&1; \
+		$(CHECK_LOG)
 
 wave: build/sim_w0_0
-	$(VVP) build/sim_w0_0 +HEX=$(PROG) +VCD \
-		$(if $(wildcard $(PROG:.hex=.data.hex)),+DHEX=$(PROG:.hex=.data.hex))
+	@$(VVP) build/sim_w0_0 +HEX=$(PROG) +VCD \
+		$(if $(wildcard $(PROG:.hex=.data.hex)),+DHEX=$(PROG:.hex=.data.hex)) > build/one.log 2>&1; \
+		$(CHECK_LOG)
 	@echo "Waveform written to build/wave.vcd (open it with gtkwave)"
 
 # ------------------------------------------------------------ programs
@@ -211,7 +229,8 @@ define elf2hex
 	$(OBJCOPY) -O binary -j .text $(1) $(1:.elf=.bin)
 	python3 scripts/bin2hex.py $(1:.elf=.bin) $(2).hex
 	$(OBJCOPY) -O binary -j .data $(1) $(1:.elf=.dbin)
-	if [ -s $(1:.elf=.dbin) ]; then python3 scripts/bin2hex.py $(1:.elf=.dbin) $(2).data.hex; fi
+	if [ -s $(1:.elf=.dbin) ]; then python3 scripts/bin2hex.py $(1:.elf=.dbin) $(2).data.hex; \
+	else rm -f $(2).data.hex; fi
 	$(OBJDUMP) -d $(1) > $(1:.elf=.dump)
 endef
 

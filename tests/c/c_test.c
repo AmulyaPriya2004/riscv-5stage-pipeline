@@ -33,6 +33,11 @@ struct point {
     char  flag;
 };
 
+// global array + an index known only at run time: the fields are really
+// loaded from and stored to memory (lw / lh / lbu / sw)
+struct point points[2] = {{3, -4, -2, 'z'}, {0, 0, 0, 0}};
+volatile int point_index = 0;
+
 // ---------------------------------------------------------------- helpers
 
 static int fib(int n)
@@ -99,7 +104,8 @@ int main(void)
     check("1234 * -56", a * b, -69104);
     check("1234 / -56", a / b, -22);
     check("1234 % -56", a % b, 2);
-    check("unsigned 100000 / 7", (int) (100000u / 7u), 14285);
+    volatile unsigned int big = 100000u, seven = 7u;   // run time values: really calls __udivsi3
+    check("unsigned 100000 / 7", (int) (big / seven), 14285);
 
     // recursion
     check("fib(12)", fib(12), 144);
@@ -125,11 +131,10 @@ int main(void)
     check("names[1][0]", names[1][0], 'b');
 
     // structs and pointers
-    struct point p = {3, -4, -2, 'z'};
-    struct point *pp = &p;
+    struct point *pp = &points[point_index];
     pp->x *= 10;
-    check("p.x", p.x, 30);
-    check("p.y + p.tag", p.y + p.tag, -6);
+    check("p.x", pp->x, 30);
+    check("p.y + p.tag", pp->y + pp->tag, -6);
     check("p.flag", pp->flag, 'z');
 
     // signed / unsigned char and short (lb, lbu, lh, lhu)

@@ -675,7 +675,7 @@ def verification():
     d.text(35, 600, "Directed corner cases + random inputs against reference models  "
            "(about 55,000 checks).", 12, anchor="start", color="#444444")
     d.box(1085, 532, 195, 60, "Mutation check", "#ffebee", HAZARD, size=13,
-          sub="19 injected bugs, all caught")
+          sub="21 injected bugs, all caught")
     d.save(os.path.join(OUT, "verification_flow.svg"))
 
 

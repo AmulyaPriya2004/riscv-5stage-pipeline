@@ -93,11 +93,14 @@ wait states, and the test flow runs every program with six settings:
 
 ## How it is checked
 
-- `tb_memory` checks the ready timing for 0, 2 and 3 wait states, that the counter restarts when
-  `req` drops, byte enables, and that nothing is written before `ready`.
+- `tb_memory` checks the ready timing for 0, 2, 3 and 256 wait states, that the counter restarts
+  when `req` drops, garbage read data outside the ready cycle, byte enables, and that nothing is
+  written before `ready`.
 - `tb_top` has a protocol checker: if a request was waiting in the last cycle, it must still be
   there with the same address (and data for writes). A broken stall makes it print
   `ERROR: data request changed while waiting`.
 - `make sweep` runs all 68 programs with all six wait-state settings.
+- `tb_top` also checks that a kept fetch is not requested again, and that there is no data
+  request while reset is high. `make reset-test` resets the core in the middle of programs.
 - The C programs compare their printed output with an expected file, so a store that happens twice
   (a doubled character) makes them fail.

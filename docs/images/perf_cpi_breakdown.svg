@@ -35,12 +35,12 @@
 <rect x="607.4927953890489" y="96" width="49.440922190201725" height="26" rx="2" fill="#f2a600" stroke="#f2a600" stroke-width="0"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="190" y="109.0">hello</tspan></text>
 <text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="bold" style="" fill="#191919"><tspan x="664.9337175792506" y="109.0">1.31</tspan></text>
-<rect x="200.0" y="140" width="348.06890781119256" height="26" rx="2" fill="#257de0" stroke="#257de0" stroke-width="0"/>
-<rect x="550.0689078111925" y="140" width="5.097504552837525" height="26" rx="2" fill="#f47230" stroke="#f47230" stroke-width="0"/>
-<rect x="557.1664123640301" y="140" width="18.741251168971797" height="26" rx="2" fill="#00b894" stroke="#00b894" stroke-width="0"/>
-<rect x="577.9076635330018" y="140" width="60.80946990205247" height="26" rx="2" fill="#f2a600" stroke="#f2a600" stroke-width="0"/>
+<rect x="200.0" y="140" width="348.0683393537049" height="26" rx="2" fill="#257de0" stroke="#257de0" stroke-width="0"/>
+<rect x="550.0683393537049" y="140" width="5.0560382700380755" height="26" rx="2" fill="#f47230" stroke="#f47230" stroke-width="0"/>
+<rect x="557.124377623743" y="140" width="18.604315142048225" height="26" rx="2" fill="#00b894" stroke="#00b894" stroke-width="0"/>
+<rect x="577.7286927657913" y="140" width="60.889290246997945" height="26" rx="2" fill="#f2a600" stroke="#f2a600" stroke-width="0"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="190" y="153.0">c_test</tspan></text>
-<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="bold" style="" fill="#191919"><tspan x="646.7171334350543" y="153.0">1.26</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="bold" style="" fill="#191919"><tspan x="646.6179830127892" y="153.0">1.26</tspan></text>
 <rect x="200.0" y="184" width="348.2289826627412" height="26" rx="2" fill="#257de0" stroke="#257de0" stroke-width="0"/>
 <rect x="550.2289826627411" y="184" width="34.637226038599934" height="26" rx="2" fill="#f47230" stroke="#f47230" stroke-width="0"/>
 <rect x="586.8662087013411" y="184" width="53.356558717697084" height="26" rx="2" fill="#00b894" stroke="#00b894" stroke-width="0"/>

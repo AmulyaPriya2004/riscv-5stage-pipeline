@@ -9,7 +9,8 @@ wait-state settings (1,088 runs).
 **Instruction counter.** Every pipeline register carries a `valid` bit. It is 1 for a real
 instruction and 0 for a bubble (stall) or a flushed instruction. When a valid instruction leaves
 WB, the core pulses its `retire` output, the same idea as the `minstret` counter of real RISC-V
-cores. While the pipeline is frozen the instruction stays in WB, so it is only counted once.
+cores. While the pipeline is frozen the instruction stays in WB, so it is only counted once. The
+testbench counts these `retire` pulses.
 
 **End of a program.** Every program ends with a `sw` to TOHOST. The run ends when that store
 **leaves WB**, so the count includes every instruction up to and including the final store, and
@@ -30,20 +31,31 @@ group, decided at WB:
 At the end of every program the testbench prints a line like this (`make run` shows it too):
 
 ```
-PERF cycles=25583 instret=20317 cpi=1.259 fill=4 load_use=412 branch_stall=1204 flush=3646 mem_freeze=0
+PERF cycles=25790 instret=20486 cpi=1.258 fill=4 load_use=413 branch_stall=1206 flush=3681 mem_freeze=0
 ```
 
 Because every cycle lands in exactly one group, the groups always add up to the cycle count; that
 is true by construction and not a test. The real checks of the measurement are:
 
-- **The copy matches the core.** Every cycle, the testbench compares its tag in WB with the core's
-  own `valid` bit in WB, and reports an error if they differ.
+- **The copy matches the core.** Every cycle (also while the pipeline is frozen), the testbench
+  compares its tag in WB with the core's own `valid` bit in WB, and checks that `retire` pulses
+  exactly when its copy says an instruction leaves WB. A wrong `retire` fails the run. (An earlier
+  version counted the testbench tags instead of the `retire` pulses, so a broken `retire` output
+  went unnoticed; the second review found this.)
 - **The instruction count does not depend on timing.** `scripts/perf_report.py` refuses to write a
   report unless every program finishes exactly the same number of instructions under all 16
-  wait-state settings (and every run passed, and every program/setting pair ran exactly once).
+  wait-state settings, every run passed, and the runs are exactly every program in the test
+  folders x every setting, each once.
 - **Checked by hand:** `alu_test` runs straight through its code and counts 138 instructions. The
   final `sw` is the 138th instruction in its disassembly.
 - **Two simulators:** Icarus and Verilator give exactly the same counters for every program.
+- **An independent model:** the second review (on commit `f48c3e4`, before `c_test` was changed
+  again) compared every finished instruction of all 68 programs with its own RISC-V model under
+  randomly changing memory timing (97,524 instructions) and got the same instruction counts as
+  the CSV.
+
+(The `PERF` line cuts the CPI after three digits, the tables below round it, so `c_test` shows
+1.258 in the line and 1.259 in the table.)
 
 **How to reproduce:**
 
@@ -62,7 +74,7 @@ above fails.
 | Program | Cycles | Instructions | CPI | Load-use | Branch stall | Flush | Lost cycles |
 |---------|-------:|-------------:|----:|---------:|-------------:|------:|------------:|
 | hello | 455 | 347 | 1.311 | 2 | 51 | 51 | 22.9 % |
-| c_test | 25,583 | 20,317 | 1.259 | 412 | 1,204 | 3,646 | 20.6 % |
+| c_test | 25,790 | 20,486 | 1.259 | 413 | 1,206 | 3,681 | 20.6 % |
 | fib_test | 9,334 | 6,114 | 1.527 | 640 | 967 | 1,609 | 34.5 % |
 | sort_test | 498 | 359 | 1.387 | 28 | 52 | 55 | 27.1 % |
 | compliance (38 programs) | 11,947 | 10,325 | 1.157 | 16 | 955 | 499 | 12.3 % |
@@ -73,7 +85,7 @@ The same numbers as parts of the CPI (lost cycles divided by instructions):
 | Program | CPI | = 1 | + load-use | + branch stall | + flush | + fill |
 |---------|----:|----:|-----------:|---------------:|--------:|-------:|
 | hello | 1.311 | 1 | 0.006 | 0.147 | 0.147 | 0.012 |
-| c_test | 1.259 | 1 | 0.020 | 0.059 | 0.179 | 0.000 |
+| c_test | 1.259 | 1 | 0.020 | 0.059 | 0.180 | 0.000 |
 | fib_test | 1.527 | 1 | 0.105 | 0.158 | 0.263 | 0.001 |
 | sort_test | 1.387 | 1 | 0.078 | 0.145 | 0.153 | 0.011 |
 | compliance (38 programs) | 1.157 | 1 | 0.002 | 0.092 | 0.048 | 0.015 |
@@ -85,9 +97,10 @@ The same numbers as parts of the CPI (lost cycles divided by instructions):
   Single programs in the whole set range from **1.105** (`sra`, `srai`) to **2.0** (`simple`,
   which is only 4 instructions long, so the 4 fill cycles dominate). The ideal for a
   single-issue pipeline is 1.0.
-- **Flushes are the biggest loss in compiled C code** (0.18 for `c_test`, 0.26 for `fib_test`).
-  Every taken branch and every `jal` / `jalr` costs one cycle, and function calls and returns are
-  always jumps. `fib_test` is recursive, so it makes many calls and has the highest CPI of the rows.
+- **Flushes are the biggest loss in the compiled C program** `c_test` (0.18), and also in the
+  hand-written assembly `fib_test` (0.26). Every taken branch and every `jal` / `jalr` costs one
+  cycle, and function calls and returns are always jumps. `fib_test` is recursive, so it makes
+  many calls and has the highest CPI of the rows.
 - **Load-use stalls are small** where the compiler was involved: 0.020 in `c_test` (GCC `-O2` puts
   other instructions between a load and its use when it can). They matter more in the
   hand-written `fib_test` (0.105, values are reloaded from the stack and used right away) and
@@ -122,7 +135,7 @@ The formula gives exactly 142 and 9,976.
 | Program | Branch in ID (measured) | Branch in EX (estimated) | EX needs more cycles | ID saves |
 |---------|------------------------:|-------------------------:|---------------------:|---------:|
 | hello | 455 | 455 | +0.0 % of ID | +0.0 % of EX |
-| c_test | 25,583 | 28,025 | +9.5 % of ID | +8.7 % of EX |
+| c_test | 25,790 | 28,265 | +9.6 % of ID | +8.8 % of EX |
 | fib_test | 9,334 | 9,976 | +6.9 % of ID | +6.4 % of EX |
 | sort_test | 498 | 501 | +0.6 % of ID | +0.6 % of EX |
 | compliance (38 programs) | 11,947 | 11,491 | -3.8 % of ID | -4.0 % of EX |
@@ -133,7 +146,7 @@ The formula gives exactly 142 and 9,976.
 **Observations**
 
 - For `c_test`, the C program with many branches and calls, deciding in ID saves an estimated
-  **8.7 %** of the cycles of the EX version. For `hello` it makes no difference, and the
+  **8.8 %** of the cycles of the EX version. For `hello` it makes no difference, and the
   hand-written assembly `fib_test` saves 6.4 %.
 - For the **compliance and random tests** it is the other way round (EX would need 4-6 % fewer
   cycles), because almost every branch there depends on the instruction right before it.

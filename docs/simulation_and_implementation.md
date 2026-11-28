@@ -63,10 +63,13 @@ Other targets:
 | `make sweep` | all 68 programs with 6 wait-state settings | under a minute |
 | `make perf` | CPI of all programs with 16 wait-state settings, tables and charts ([performance.md](performance.md)) | about 10 s |
 | `make regress` | lint + unit + sweep + reset-test + negative | about a minute |
-| `make reset-test` | directed and compliance programs with a reset in the middle (6 reset points) | seconds |
+| `make reset-test` | directed, compliance and C programs with a reset in the middle (6 reset points); runs where the program ends before the reset are reported as skipped | seconds |
 | `make negative` | programs that must FAIL, to check the test flow itself | seconds |
 | `make verilator` | all programs on Verilator builds | under a minute |
 | `make test CONFIGS="1_4 0_2"` | choose your own wait states (`<imem>_<dmem>`) | |
+
+`make run`, `make wave` and `make hello` end with an error (exit status not 0) if the program
+does not pass, so they can be used in scripts.
 
 `make` builds one simulator per wait-state setting: `build/sim_w2_3` is the core with 2 wait
 states on the instruction memory and 3 on the data memory.
@@ -110,6 +113,7 @@ vvp -n build/sim +HEX=tests/riscv-tests/hex/lw.hex +DHEX=tests/riscv-tests/hex/l
 # options: +TRACE  +STATS  +VCD  +MAX_CYCLES=50000
 #          +CONSOLE=out.txt   console output to a file instead of the screen
 #          +RESET_AT=40       reset the core again after 40 cycles (the program starts over)
+#          +SELFTEST_BE_X     testbench self-test: an unknown byte enable, the run must FAIL
 ```
 
 A unit testbench:
@@ -202,7 +206,8 @@ make hello
 ```
 Hello, World!
 from a 5-stage RISC-V pipeline
-PASS  tests/c/hex/hello.hex                           454 cycles  (imem wait 0, dmem wait 0)
+PASS  tests/c/hex/hello.hex                           455 cycles  (imem wait 0, dmem wait 0)
+PERF cycles=455 instret=347 cpi=1.311 fill=4 load_use=2 branch_stall=51 flush=51 mem_freeze=0
 ```
 
 The program is [tests/c/hello.c](../tests/c/hello.c), compiled with GCC for RV32I and run on the
@@ -256,7 +261,9 @@ print with `tests/c/<name>.expected`:
    ```
    (`make run PROG=tests/c/hex/my_prog.hex` also works, but then the printed text is mixed with
    the register trace.)
-4. Optional: save the printed lines as `tests/c/my_prog.expected`, then `make c` checks them too.
+4. Save the printed lines as `tests/c/my_prog.expected` (exactly, including the last newline).
+   This is needed before `make c` or `make test`: the runner compares the printed text byte for
+   byte, and a program without an `.expected` file must print nothing.
 
 Compiling by hand, without the Makefile:
 

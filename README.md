@@ -50,7 +50,7 @@ The core counts finished instructions, so the testbench reports the CPI of every
 
 Taken branches and jumps cost the most in compiled code. Each instruction-memory wait state adds
 about one cycle per instruction, while a slow data memory adds little. Deciding branches in ID
-instead of EX saves an estimated 8.7 % of the cycles of `c_test` (estimate from the counters; it
+instead of EX saves an estimated 8.8 % of the cycles of `c_test` (estimate from the counters; it
 does not help the compliance tests). Details: [docs/performance.md](docs/performance.md).
 
 ![Where the cycles go](docs/images/perf_cpi_breakdown.svg)
@@ -93,12 +93,12 @@ Results:
 | Lint | `make lint` | `verilator --lint-only -Wall` clean |
 | Unit tests | `make unit` | 11 testbenches, about 55,000 checks, all pass |
 | Programs | `make sweep` | 8 directed + 38 rv32ui compliance + 20 random + 2 C programs, each with 6 wait-state settings: 408 / 408 pass |
-| Reset in the middle | `make reset-test` | directed + compliance programs, 6 reset points, 2 wait-state settings: 552 / 552 pass |
-| Test flow | `make negative` | 5 programs that must fail (fake PASS, wrong or extra output, ...): all fail |
+| Reset in the middle | `make reset-test` | directed, compliance and C programs, 6 reset points, 2 wait-state settings: 576 runs, 558 with the reset applied all pass, 18 skipped (program ended first) |
+| Test flow | `make negative` | 5 programs that must fail (fake PASS, wrong or extra output, ...) + an X byte-enable self-test: each fails for its expected reason |
 | Second simulator | `make verilator` | 136 / 136 pass, the same numbers as Icarus |
 | Performance | `make perf` | 1,088 runs, all checks of the measurement pass |
 | Synthesis (Yosys) | `make synth-xilinx` | `riscv_core`: about 2,390 LUTs, 1,502 flip-flops, no latches |
-| Mutation check | by hand, see [verification](docs/verification.md) | 19 bugs put into the RTL on purpose: all caught |
+| Mutation check | by hand, see [verification](docs/verification.md) | 21 bugs put into the RTL on purpose: all caught |
 
 `make regress` runs the first five rows.
 

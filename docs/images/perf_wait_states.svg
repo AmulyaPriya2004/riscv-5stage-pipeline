@@ -32,11 +32,11 @@
 <text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="390.0" y="356.0">3</tspan></text>
 <text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="225.0" y="378.0">wait states</tspan></text>
 <text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666" transform="rotate(-90 20 225.0)"><tspan x="20" y="225.0">CPI</tspan></text>
-<polyline points="60.0,291.73098062377977 170.0,246.51096782661483 280.0,201.2909550294499 390.0,156.07094223228495" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="60.0" cy="291.73098062377977" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<circle cx="170.0" cy="246.51096782661483" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<circle cx="280.0" cy="201.2909550294499" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<circle cx="390.0" cy="156.07094223228495" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<polyline points="60.0,291.74183995574214 170.0,246.51314718995087 280.0,201.28445442415958 390.0,156.0557616583683" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="60.0" cy="291.74183995574214" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="170.0" cy="246.51314718995087" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="280.0" cy="201.28445442415958" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="390.0" cy="156.0557616583683" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <polyline points="60.0,281.47802856831316 170.0,233.03156689564932 280.0,184.5851052229855 390.0,136.1386435503217" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="60.0" cy="281.47802856831316" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
 <circle cx="170.0" cy="233.03156689564932" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
@@ -77,11 +77,11 @@
 <text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="890.0" y="356.0">3</tspan></text>
 <text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="725.0" y="378.0">wait states</tspan></text>
 <text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666" transform="rotate(-90 520 225.0)"><tspan x="520" y="225.0">CPI</tspan></text>
-<polyline points="560.0,291.73098062377977 670.0,285.21221965185146 780.0,278.6934586799232 890.0,272.17469770799494" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="560.0" cy="291.73098062377977" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<circle cx="670.0" cy="285.21221965185146" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<circle cx="780.0" cy="278.6934586799232" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<circle cx="890.0" cy="272.17469770799494" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<polyline points="560.0,291.74183995574214 670.0,285.25627257639366 780.0,278.7707051970451 890.0,272.28513781769664" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="560.0" cy="291.74183995574214" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="670.0" cy="285.25627257639366" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="780.0" cy="278.7707051970451" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="890.0" cy="272.28513781769664" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <polyline points="560.0,281.47802856831316 670.0,269.4338131065315 780.0,257.38959764474976 890.0,245.34538218296805" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="560.0" cy="281.47802856831316" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
 <circle cx="670.0" cy="269.4338131065315" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>

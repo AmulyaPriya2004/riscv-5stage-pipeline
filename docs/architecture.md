@@ -98,7 +98,7 @@ WB the core pulses `retire`, which the testbench counts to get the CPI
 
 | Module | File | Stage | Ports (inputs -> outputs) |
 |--------|------|-------|---------------------------|
-| `riscv_top` | `rtl/riscv_top.sv` | top | `clk, rst`. Parameters `IMEM_WAIT`, `DMEM_WAIT` |
+| `riscv_top` | `rtl/riscv_top.sv` | top | `clk, rst` -> `retire`. Parameters `IMEM_WAIT`, `DMEM_WAIT` |
 | `riscv_core` | `rtl/riscv_core.sv` | all | clock/reset, instruction port, data port. Parameter `RESET_PC` |
 | `pc_reg` | `rtl/pc_reg.sv` | IF | `pc_write, next_pc` -> `pc` |
 | `if_id_reg` | `rtl/if_id_reg.sv` | IF/ID | `en, flush, if_pc, if_instr` -> `id_pc, id_instr, id_valid` |

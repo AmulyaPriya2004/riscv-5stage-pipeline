@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
 # Performance report from the CSV written by run_tests.py --csv.
 #
-#   perf_report.py build/perf.csv [--images docs/images] [-o build/perf_report.md]
+#   perf_report.py build/perf.csv --programs tests/directed/hex ... --configs "0_0 0_1 ..."
+#                  [--images docs/images] [-o build/perf_report.md]
 #
 # Prints Markdown tables (CPI, where the lost cycles go, CPI against memory
 # wait states, branches in ID against EX) and draws two SVG charts.
 #
 # Before writing anything it checks the data and stops with an error if
 #   - any run failed,
-#   - a program is missing for a wait-state setting or appears twice,
+#   - the runs are not exactly: every program in the --programs folders x every
+#     setting in --configs, each once (so a whole missing program or setting is
+#     noticed, not only a missing row),
 #   - a program does not finish the same number of instructions under every
 #     wait-state setting,
 #   - the cycle groups of a run do not add up to its cycle count.
 
 import argparse
 import csv
+import glob
 import os
 import sys
 from collections import defaultdict
@@ -24,7 +28,7 @@ from svg import Drawing   # noqa: E402
 
 # programs shown one by one, and suites shown as a total
 PROGRAMS = [("c", "hello"), ("c", "c_test"), ("directed", "fib_test"), ("directed", "sort_test")]
-SUITES   = [("riscv-tests", "compliance (38 programs)"), ("random", "random (20 programs)")]
+SUITES   = [("riscv-tests", "compliance"), ("random", "random")]   # label gets the program count
 
 GROUPS = ["fill", "load_use", "branch_stall", "flush", "mem_freeze"]
 GROUP_NAMES = {"fill": "pipeline fill", "load_use": "load-use stall", "branch_stall": "branch stall",
@@ -44,7 +48,21 @@ def load(path):
         return list(csv.DictReader(f))
 
 
-def check(rows):
+def expected_runs(program_dirs, configs):
+    """Every (suite, program, imem_wait, dmem_wait) that must be in the CSV."""
+    runs = set()
+    for d in program_dirs:
+        suite = os.path.basename(os.path.dirname(os.path.normpath(d)))
+        for f in glob.glob(os.path.join(d, "*.hex")):
+            if f.endswith(".data.hex"):
+                continue
+            prog = os.path.basename(f)[:-len(".hex")]
+            for i, dd in configs:
+                runs.add((suite, prog, i, dd))
+    return runs
+
+
+def check(rows, wanted):
     """Return a list of problems with the data (empty = fine)."""
     problems = []
     for r in rows:
@@ -58,14 +76,19 @@ def check(rows):
         if r["cycles"] != r["instret"] + sum(r[g] for g in GROUPS):
             problems.append(f"cycle groups do not add up: {r['program']} on {r['simulator']}")
 
-    configs = sorted({(r["imem_wait"], r["dmem_wait"]) for r in rows})
+    got = [(r["suite"], r["program"], r["imem_wait"], r["dmem_wait"]) for r in rows]
+    for run in sorted(set(got)):
+        if got.count(run) > 1:
+            problems.append(f"run appears {got.count(run)} times: {run}")
+    for run in sorted(wanted - set(got)):
+        problems.append(f"missing run: {run[0]}/{run[1]} with wait states {run[2]}/{run[3]}")
+    for run in sorted(set(got) - wanted):
+        problems.append(f"run that is not part of the test matrix: {run}")
+
     by_prog = defaultdict(list)
     for r in rows:
         by_prog[(r["suite"], r["program"])].append(r)
     for (suite, prog), rs in sorted(by_prog.items()):
-        seen = sorted((r["imem_wait"], r["dmem_wait"]) for r in rs)
-        if seen != configs:
-            problems.append(f"{suite}/{prog}: not exactly one run per wait-state setting")
         if len({r["instret"] for r in rs}) != 1:
             problems.append(f"{suite}/{prog}: instruction count changes with the wait states "
                             f"({sorted({r['instret'] for r in rs})})")
@@ -97,7 +120,7 @@ def entries(rows, imem, dmem):
     for suite, label in SUITES:
         sel = select(rows, imem, dmem, suite)
         if sel:
-            out.append((label, total(sel)))
+            out.append((f"{label} ({len(sel)} programs)", total(sel)))
     return out
 
 
@@ -268,12 +291,17 @@ def chart_waits(rows, path):
 def main():
     ap = argparse.ArgumentParser(description="performance report")
     ap.add_argument("csv")
+    ap.add_argument("--programs", nargs="+", required=True,
+                    help="hex folders: every program in them must have been run")
+    ap.add_argument("--configs", required=True,
+                    help='wait-state settings that must have been run, e.g. "0_0 0_1 1_0"')
     ap.add_argument("--images", help="folder for the SVG charts")
     ap.add_argument("-o", "--output", help="also write the Markdown report to this file")
     args = ap.parse_args()
 
     rows = load(args.csv)
-    problems = check(rows)
+    configs_wanted = [tuple(int(x) for x in c.split("_")) for c in args.configs.split()]
+    problems = check(rows, expected_runs(args.programs, configs_wanted))
     if problems:
         print("The performance data is not usable:")
         for p in problems[:20]:
