@@ -34,7 +34,11 @@ module riscv_core #(
   output logic [31:0] dmem_addr,
   output logic [31:0] dmem_wdata,
   input  logic [31:0] dmem_rdata,
-  input  logic        dmem_ready
+  input  logic        dmem_ready,
+
+  // one pulse for every instruction that finishes (like minstret),
+  // used for performance counting
+  output logic        retire
 );
 
   import riscv_pkg::*;
@@ -54,6 +58,7 @@ module riscv_core #(
   // ---------------- ID ----------------
   logic [31:0] id_pc;
   logic [31:0] id_instr;
+  logic        id_valid;
   logic [6:0]  id_opcode;
   logic [4:0]  id_rs1, id_rs2, id_rd;
   logic [2:0]  id_funct3;
@@ -77,7 +82,7 @@ module riscv_core #(
   logic [2:0]  ex_funct3;
   logic        ex_funct7_5;
   logic        ex_reg_write, ex_mem_to_reg, ex_mem_read, ex_mem_write;
-  logic        ex_alu_src, ex_link;
+  logic        ex_alu_src, ex_link, ex_valid;
   logic [1:0]  ex_alu_op, ex_alu_src_a;
 
   logic [1:0]  forward_a, forward_b;
@@ -91,12 +96,12 @@ module riscv_core #(
   logic [31:0] mem_alu_result, mem_store_data, mem_load_data;
   logic [4:0]  mem_rd;
   logic [2:0]  mem_funct3;
-  logic        mem_reg_write, mem_mem_to_reg, mem_mem_read, mem_mem_write;
+  logic        mem_reg_write, mem_mem_to_reg, mem_mem_read, mem_mem_write, mem_valid;
 
   // ---------------- WB ----------------
   logic [31:0] wb_alu_result, wb_load_data, wb_data;
   logic [4:0]  wb_rd;
-  logic        wb_reg_write, wb_mem_to_reg;
+  logic        wb_reg_write, wb_mem_to_reg, wb_valid;
 
 
   // ==========================================================
@@ -125,7 +130,8 @@ module riscv_core #(
     .if_pc    (if_pc),
     .if_instr (imem_rdata),
     .id_pc    (id_pc),
-    .id_instr (id_instr)
+    .id_instr (id_instr),
+    .id_valid (id_valid)
   );
 
 
@@ -234,6 +240,7 @@ module riscv_core #(
     .id_alu_op     (id_alu_op),
     .id_alu_src_a  (id_alu_src_a),
     .id_link       (id_jal || id_jalr),
+    .id_valid      (id_valid),
     .ex_pc         (ex_pc),
     .ex_rs1_data   (ex_rs1_data),
     .ex_rs2_data   (ex_rs2_data),
@@ -250,7 +257,8 @@ module riscv_core #(
     .ex_alu_src    (ex_alu_src),
     .ex_alu_op     (ex_alu_op),
     .ex_alu_src_a  (ex_alu_src_a),
-    .ex_link       (ex_link)
+    .ex_link       (ex_link),
+    .ex_valid      (ex_valid)
   );
 
 
@@ -329,6 +337,7 @@ module riscv_core #(
     .ex_mem_to_reg  (ex_mem_to_reg),
     .ex_mem_read    (ex_mem_read),
     .ex_mem_write   (ex_mem_write),
+    .ex_valid       (ex_valid),
     .mem_alu_result (mem_alu_result),
     .mem_store_data (mem_store_data),
     .mem_rd         (mem_rd),
@@ -336,7 +345,8 @@ module riscv_core #(
     .mem_reg_write  (mem_reg_write),
     .mem_mem_to_reg (mem_mem_to_reg),
     .mem_mem_read   (mem_mem_read),
-    .mem_mem_write  (mem_mem_write)
+    .mem_mem_write  (mem_mem_write),
+    .mem_valid      (mem_valid)
   );
 
 
@@ -389,11 +399,13 @@ module riscv_core #(
     .mem_rd         (mem_rd),
     .mem_reg_write  (mem_reg_write),
     .mem_mem_to_reg (mem_mem_to_reg),
+    .mem_valid      (mem_valid),
     .wb_alu_result  (wb_alu_result),
     .wb_load_data   (wb_load_data),
     .wb_rd          (wb_rd),
     .wb_reg_write   (wb_reg_write),
-    .wb_mem_to_reg  (wb_mem_to_reg)
+    .wb_mem_to_reg  (wb_mem_to_reg),
+    .wb_valid       (wb_valid)
   );
 
 
@@ -403,5 +415,9 @@ module riscv_core #(
 
   // MemtoReg mux
   assign wb_data = wb_mem_to_reg ? wb_load_data : wb_alu_result;
+
+  // An instruction is finished when it leaves WB. While the pipeline is
+  // frozen it stays in WB, so it is only counted when the pipeline moves.
+  assign retire = wb_valid && pipe_write;
 
 endmodule

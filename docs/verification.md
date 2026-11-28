@@ -130,6 +130,13 @@ While a program runs, `tb_top` also checks:
 
 A program that passes its own checks but triggers one of these is reported as `FAIL`.
 
+### Performance counters
+
+`tb_top` also prints a `PERF` line with cycles, finished instructions (from the core's `retire`
+output), CPI and the lost cycles per group. The groups add up exactly:
+`cycles = instructions + lost cycles + 3` for all 1,088 runs of `make perf`, which checks the
+counters themselves. See [performance.md](performance.md).
+
 ### Hazard coverage
 
 `tb_top` counts how often each hazard mechanism is used, and `scripts/run_tests.py` adds the
@@ -153,9 +160,9 @@ All 408 runs passed.
 ### Second simulator
 
 `make verilator` builds the same `tb_top` with Verilator and runs all programs on it. All 136
-runs pass, and every program takes exactly the same number of cycles on Verilator and on Icarus
-(checked for all 68 programs with 0/0 and 2/3 wait states). Two independent simulators agreeing on
-every cycle count makes simulator-specific behavior very unlikely.
+runs pass, and every program gives exactly the same cycle count, instruction count and hazard
+counters on Verilator and on Icarus (checked for all 68 programs with 0/0 and 2/3 wait states).
+Two independent simulators agreeing on every number makes simulator-specific behavior very unlikely.
 
 ## 3. Checking the tests themselves (mutation check)
 

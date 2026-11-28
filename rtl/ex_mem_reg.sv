@@ -14,6 +14,7 @@ module ex_mem_reg (
   input  logic        ex_mem_to_reg,
   input  logic        ex_mem_read,
   input  logic        ex_mem_write,
+  input  logic        ex_valid,
 
   output logic [31:0] mem_alu_result,
   output logic [31:0] mem_store_data,
@@ -22,7 +23,8 @@ module ex_mem_reg (
   output logic        mem_reg_write,
   output logic        mem_mem_to_reg,
   output logic        mem_mem_read,
-  output logic        mem_mem_write
+  output logic        mem_mem_write,
+  output logic        mem_valid
 );
 
   always_ff @(posedge clk) begin
@@ -35,6 +37,7 @@ module ex_mem_reg (
       mem_mem_to_reg <= 1'b0;
       mem_mem_read   <= 1'b0;
       mem_mem_write  <= 1'b0;
+      mem_valid      <= 1'b0;
     end else if (en) begin
       mem_alu_result <= ex_alu_result;
       mem_store_data <= ex_store_data;
@@ -44,6 +47,7 @@ module ex_mem_reg (
       mem_mem_to_reg <= ex_mem_to_reg;
       mem_mem_read   <= ex_mem_read;
       mem_mem_write  <= ex_mem_write;
+      mem_valid      <= ex_valid;
     end
   end
 

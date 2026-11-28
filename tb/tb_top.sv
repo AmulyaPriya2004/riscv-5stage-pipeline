@@ -4,6 +4,7 @@
 //                      +DHEX=prog.data.hex          (optional) initial data memory
 //                      +TRACE                       print every register write
 //                      +STATS                       print hazard counters at the end
+//                      (a PERF line with cycles, instructions and CPI is always printed)
 //                      +VCD                         dump build/wave.vcd
 //                      +MAX_CYCLES=n                timeout (default 200000)
 //
@@ -33,8 +34,9 @@ module tb_top;
     .IMEM_WAIT (IMEM_WAIT),
     .DMEM_WAIT (DMEM_WAIT)
   ) dut (
-    .clk (clk),
-    .rst (rst)
+    .clk    (clk),
+    .rst    (rst),
+    .retire ()
   );
 
   string hex_file;
@@ -70,6 +72,15 @@ module tb_top;
     rst = 1'b0;
   end
 
+  // ---------------- performance counters ----------------
+  // Every cycle falls into exactly one group, so
+  //   cycles = instret + load_use + branch_stall + flush + mem_freeze + (pipeline fill / drain)
+  int n_instret      = 0;  // finished instructions (retire pulses)
+  int n_stall_lu     = 0;  // stall cycles: load-use
+  int n_stall_br     = 0;  // stall cycles: branch operand not ready (and not a load-use)
+  int n_flush_cyc    = 0;  // cycles lost to IF.Flush (taken branch / jump)
+  int n_freeze       = 0;  // cycles the pipeline was frozen by a memory wait state
+
   // ---------------- hazard counters (functional coverage) ----------------
   int n_fwd_ex_mem   = 0;  // EX operand taken from EX/MEM
   int n_fwd_ex_wb    = 0;  // EX operand taken from MEM/WB
@@ -81,24 +92,35 @@ module tb_top;
   int n_imem_wait    = 0;  // cycles waiting for instruction memory
   int n_dmem_wait    = 0;  // cycles waiting for data memory
 
-  always @(posedge clk) begin
-    if (!rst) begin
-      if (dut.u_core.pipe_write) begin
-        if (dut.u_core.forward_a == 2'b10 || dut.u_core.forward_b == 2'b10) n_fwd_ex_mem++;
-        if (dut.u_core.forward_a == 2'b01 || dut.u_core.forward_b == 2'b01) n_fwd_ex_wb++;
-        if (!dut.u_core.u_hazard.stall &&
-            ((dut.u_core.forward_id_a && (dut.u_core.id_branch || dut.u_core.id_jalr)) ||
-             (dut.u_core.forward_id_b && dut.u_core.id_branch)))
-          n_fwd_id++;
-        if (dut.u_core.u_hazard.load_use)        n_load_use++;
-        if (dut.u_core.u_hazard.branch_wait_ex)  n_br_stall_ex++;
-        if (dut.u_core.u_hazard.branch_wait_mem) n_br_stall_mem++;
-        if (dut.u_core.if_flush)                 n_flush++;
-      end
-      if (dut.imem_req && !dut.imem_ready) n_imem_wait++;
-      if (dut.dmem_req && !dut.dmem_ready) n_dmem_wait++;
+  // called once per cycle from the main block below, before the end-of-test
+  // check, so the numbers are exact and the same on every simulator
+  task count_cycle();
+    if (dut.retire) n_instret++;
+
+    if (!dut.u_core.pipe_write)
+      n_freeze++;
+    else if (dut.u_core.u_hazard.load_use)
+      n_stall_lu++;
+    else if (dut.u_core.u_hazard.branch_wait_ex || dut.u_core.u_hazard.branch_wait_mem)
+      n_stall_br++;
+    else if (dut.u_core.if_flush)
+      n_flush_cyc++;
+
+    if (dut.u_core.pipe_write) begin
+      if (dut.u_core.forward_a == 2'b10 || dut.u_core.forward_b == 2'b10) n_fwd_ex_mem++;
+      if (dut.u_core.forward_a == 2'b01 || dut.u_core.forward_b == 2'b01) n_fwd_ex_wb++;
+      if (!dut.u_core.u_hazard.stall &&
+          ((dut.u_core.forward_id_a && (dut.u_core.id_branch || dut.u_core.id_jalr)) ||
+           (dut.u_core.forward_id_b && dut.u_core.id_branch)))
+        n_fwd_id++;
+      if (dut.u_core.u_hazard.load_use)        n_load_use++;
+      if (dut.u_core.u_hazard.branch_wait_ex)  n_br_stall_ex++;
+      if (dut.u_core.u_hazard.branch_wait_mem) n_br_stall_mem++;
+      if (dut.u_core.if_flush)                 n_flush++;
     end
-  end
+    if (dut.imem_req && !dut.imem_ready) n_imem_wait++;
+    if (dut.dmem_req && !dut.dmem_ready) n_dmem_wait++;
+  endtask
 
   // ---------------- checkers ----------------
   logic        imem_waiting = 1'b0;
@@ -146,9 +168,19 @@ module tb_top;
              n_br_stall_mem, n_flush, n_imem_wait, n_dmem_wait);
   endtask
 
+  // CPI with three decimals, using integer math only
+  task print_perf();
+    int cpi_x1000;
+    cpi_x1000 = (n_instret > 0) ? (cycles * 1000) / n_instret : 0;
+    $display("PERF cycles=%0d instret=%0d cpi=%0d.%03d load_use=%0d branch_stall=%0d flush=%0d mem_freeze=%0d",
+             cycles, n_instret, cpi_x1000 / 1000, cpi_x1000 % 1000,
+             n_stall_lu, n_stall_br, n_flush_cyc, n_freeze);
+  endtask
+
   always @(posedge clk) begin
     if (!rst) begin
       cycles++;
+      count_cycle();
 
       // print register writes (only once, not again while the pipeline is frozen)
       if (trace && dut.u_core.pipe_write &&
@@ -164,6 +196,7 @@ module tb_top;
       if (dut.dmem_req && dut.dmem_we && dut.dmem_ready && dut.dmem_addr == TOHOST) begin
         if (stats)
           print_stats();
+        print_perf();
         if (dut.dmem_wdata == 32'd1 && errors == 0)
           $display("PASS  %-44s %6d cycles  (imem wait %0d, dmem wait %0d)",
                    hex_file, cycles, IMEM_WAIT, DMEM_WAIT);

@@ -34,6 +34,7 @@ module id_ex_reg (
   input  logic [1:0]  id_alu_op,
   input  logic [1:0]  id_alu_src_a,
   input  logic        id_link,        // jal/jalr: rd = pc + 4
+  input  logic        id_valid,       // real instruction (0 = bubble), for counting
 
   output logic [31:0] ex_pc,
   output logic [31:0] ex_rs1_data,
@@ -51,7 +52,8 @@ module id_ex_reg (
   output logic        ex_alu_src,
   output logic [1:0]  ex_alu_op,
   output logic [1:0]  ex_alu_src_a,
-  output logic        ex_link
+  output logic        ex_link,
+  output logic        ex_valid
 );
 
   // data part
@@ -90,6 +92,7 @@ module id_ex_reg (
       ex_alu_op     <= 2'd0;
       ex_alu_src_a  <= 2'd0;
       ex_link       <= 1'b0;
+      ex_valid      <= 1'b0;
     end else if (en) begin
       ex_reg_write  <= id_reg_write;
       ex_mem_to_reg <= id_mem_to_reg;
@@ -99,6 +102,7 @@ module id_ex_reg (
       ex_alu_op     <= id_alu_op;
       ex_alu_src_a  <= id_alu_src_a;
       ex_link       <= id_link;
+      ex_valid      <= id_valid;
     end
   end
 

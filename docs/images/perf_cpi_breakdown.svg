@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="410" viewBox="0 0 850 410">
+<defs></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="start" dominant-baseline="middle" font-weight="bold" style="" fill="#191919"><tspan x="20" y="24.0">Where the cycles go (no memory wait states)</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="20" y="44.0">CPI split into 1 cycle per instruction plus the cycles lost to each kind of hazard</tspan></text>
+<rect x="20" y="62" width="12" height="12" rx="2" fill="#257de0" stroke="#257de0" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="38" y="68.0">1 per instruction</tspan></text>
+<rect x="166.2" y="62" width="12" height="12" rx="2" fill="#f47230" stroke="#f47230" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="184.2" y="68.0">load-use stall</tspan></text>
+<rect x="292.59999999999997" y="62" width="12" height="12" rx="2" fill="#00b894" stroke="#00b894" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="310.59999999999997" y="68.0">branch stall</tspan></text>
+<rect x="405.79999999999995" y="62" width="12" height="12" rx="2" fill="#f2a600" stroke="#f2a600" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="423.79999999999995" y="68.0">flush (taken branch / jump)</tspan></text>
+<polyline points="200.0,90 200.0,364" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="200.0" y="376.0">0.0</tspan></text>
+<polyline points="270.0,90 270.0,364" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="270.0" y="376.0">0.2</tspan></text>
+<polyline points="340.0,90 340.0,364" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="340.0" y="376.0">0.4</tspan></text>
+<polyline points="410.0,90 410.0,364" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="410.0" y="376.0">0.6</tspan></text>
+<polyline points="480.0,90 480.0,364" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="480.0" y="376.0">0.8</tspan></text>
+<polyline points="550.0,90 550.0,364" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="550.0" y="376.0">1.0</tspan></text>
+<polyline points="620.0,90 620.0,364" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="620.0" y="376.0">1.2</tspan></text>
+<polyline points="690.0,90 690.0,364" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="690.0" y="376.0">1.4</tspan></text>
+<polyline points="760.0,90 760.0,364" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="760.0" y="376.0">1.6</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="480.0" y="396.0">cycles per instruction (CPI)</tspan></text>
+<rect x="200.0" y="96" width="351.0346820809248" height="26" rx="2" fill="#257de0" stroke="#257de0" stroke-width="0"/>
+<rect x="555.057803468208" y="96" width="49.589595375722546" height="26" rx="2" fill="#00b894" stroke="#00b894" stroke-width="0"/>
+<rect x="606.6473988439305" y="96" width="50.60115606936416" height="26" rx="2" fill="#f2a600" stroke="#f2a600" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="190" y="109.0">hello</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="bold" style="" fill="#191919"><tspan x="665.2485549132947" y="109.0">1.31</tspan></text>
+<rect x="200.0" y="140" width="348.05228042222666" height="26" rx="2" fill="#257de0" stroke="#257de0" stroke-width="0"/>
+<rect x="550.0522804222267" y="140" width="5.040430193188608" height="26" rx="2" fill="#f47230" stroke="#f47230" stroke-width="0"/>
+<rect x="557.0927106154153" y="140" width="18.476498705437162" height="26" rx="2" fill="#00b894" stroke="#00b894" stroke-width="0"/>
+<rect x="577.5692093208525" y="140" width="60.54481179047998" height="26" rx="2" fill="#f2a600" stroke="#f2a600" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="190" y="153.0">c_test</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="bold" style="" fill="#191919"><tspan x="646.1140211113325" y="153.0">1.26</tspan></text>
+<rect x="200.0" y="184" width="348.17176509079013" height="26" rx="2" fill="#257de0" stroke="#257de0" stroke-width="0"/>
+<rect x="550.1717650907901" y="184" width="34.64321936855881" height="26" rx="2" fill="#f47230" stroke="#f47230" stroke-width="0"/>
+<rect x="586.8149844593489" y="184" width="53.36561426468183" height="26" rx="2" fill="#00b894" stroke="#00b894" stroke-width="0"/>
+<rect x="642.1805987240308" y="184" width="90.18059872403076" height="26" rx="2" fill="#f2a600" stroke="#f2a600" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="190" y="197.0">fib_test</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="bold" style="" fill="#191919"><tspan x="740.3611974480616" y="197.0">1.53</tspan></text>
+<rect x="200.0" y="228" width="350.9329608938548" height="26" rx="2" fill="#257de0" stroke="#257de0" stroke-width="0"/>
+<rect x="552.9329608938548" y="228" width="25.37430167597765" height="26" rx="2" fill="#f47230" stroke="#f47230" stroke-width="0"/>
+<rect x="580.3072625698325" y="228" width="48.837988826815646" height="26" rx="2" fill="#00b894" stroke="#00b894" stroke-width="0"/>
+<rect x="631.1452513966481" y="228" width="52.7486033519553" height="26" rx="2" fill="#f2a600" stroke="#f2a600" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="190" y="241.0">sort_test</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="bold" style="" fill="#191919"><tspan x="691.8938547486034" y="241.0">1.39</tspan></text>
+<rect x="200.0" y="272" width="351.8786818314377" height="26" rx="2" fill="#257de0" stroke="#257de0" stroke-width="0"/>
+<rect x="554.4230582288325" y="272" width="30.492466219500336" height="26" rx="2" fill="#00b894" stroke="#00b894" stroke-width="0"/>
+<rect x="586.9155244483328" y="272" width="16.27063283756197" height="26" rx="2" fill="#f2a600" stroke="#f2a600" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="190" y="285.0">compliance (38 programs)</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="bold" style="" fill="#191919"><tspan x="611.1861572858948" y="285.0">1.16</tspan></text>
+<rect x="200.0" y="316" width="349.96023522822736" height="26" rx="2" fill="#257de0" stroke="#257de0" stroke-width="0"/>
+<rect x="551.9602352282274" y="316" width="5.154858583029964" height="26" rx="2" fill="#f47230" stroke="#f47230" stroke-width="0"/>
+<rect x="559.1150938112573" y="316" width="33.44758704377858" height="26" rx="2" fill="#00b894" stroke="#00b894" stroke-width="0"/>
+<rect x="594.562680855036" y="316" width="11.06823485484925" height="26" rx="2" fill="#f2a600" stroke="#f2a600" stroke-width="0"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="190" y="329.0">random (20 programs)</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="bold" style="" fill="#191919"><tspan x="613.6309157098852" y="329.0">1.16</tspan></text>
+</svg>

@@ -1,12 +1,14 @@
 // Top level: core + instruction memory + data memory.
 // IMEM_WAIT / DMEM_WAIT set how many wait states each memory adds.
+// retire pulses once for every finished instruction (performance counting).
 
 module riscv_top #(
   parameter int IMEM_WAIT = 0,
   parameter int DMEM_WAIT = 0
 ) (
   input  logic clk,
-  input  logic rst
+  input  logic rst,
+  output logic retire
 );
 
   logic        imem_req;
@@ -35,7 +37,8 @@ module riscv_top #(
     .dmem_addr  (dmem_addr),
     .dmem_wdata (dmem_wdata),
     .dmem_rdata (dmem_rdata),
-    .dmem_ready (dmem_ready)
+    .dmem_ready (dmem_ready),
+    .retire     (retire)
   );
 
   instr_mem #(

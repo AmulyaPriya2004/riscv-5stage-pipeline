@@ -36,11 +36,29 @@ and `auipc`. `fence`, `ecall`, `ebreak` and CSR instructions decode as `nop`.
 | branch right after a load of its operand | 2 |
 | memory wait state | 1 per wait state |
 
+## Performance
+
+The core counts finished instructions, so the testbench reports the CPI of every program
+(`make perf` runs all programs with 16 wait-state settings):
+
+| Program | CPI (no wait states) |
+|---------|---------------------:|
+| C feature test (`c_test`) | 1.26 |
+| recursive Fibonacci | 1.53 |
+| rv32ui compliance tests | 1.16 |
+
+Taken branches and jumps cost the most in compiled code, and a slow instruction memory multiplies
+the CPI while a slow data memory adds little. Deciding branches in ID instead of EX saves 7-10 % of
+the cycles in C code. Details: [docs/performance.md](docs/performance.md).
+
+![Where the cycles go](docs/images/perf_cpi_breakdown.svg)
+
 ## Documentation
 
 | Page | Contents |
 |------|----------|
 | [How to simulate and implement](docs/simulation_and_implementation.md) | tools, running tests, waveforms, your own programs, Verilator, synthesis / FPGA |
+| [Performance analysis](docs/performance.md) | CPI, where the cycles go, branches in ID vs EX, effect of memory wait states |
 | [Architecture](docs/architecture.md) | stages, every module and its ports, control signals, naming rules, memory map |
 | [Hazards](docs/hazards.md) | forwarding, stalls, flush and memory freeze, with cycle-by-cycle diagrams |
 | [Memory interface](docs/memory_interface.md) | request / ready handshake, timing, byte lanes |
@@ -74,7 +92,7 @@ Result of `make regress`:
 | Programs | 8 directed + 38 rv32ui compliance + 20 random + 2 C, each with 6 wait-state settings | 408 / 408 pass |
 | Mutation check | 12 bugs put into the RTL on purpose | all caught |
 | Second simulator | all programs on Verilator, 2 wait-state settings | 136 / 136 pass, same cycle counts as Icarus |
-| Synthesis (Yosys) | `riscv_core`, Xilinx 7-series mapping | about 2,320 LUTs, 1,465 flip-flops, no latches |
+| Synthesis (Yosys) | `riscv_core`, Xilinx 7-series mapping | about 2,310 LUTs, 1,469 flip-flops, no latches |
 
 ## Project layout
 

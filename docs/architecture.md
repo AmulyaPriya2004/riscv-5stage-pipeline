@@ -73,6 +73,13 @@ Each stage has its own color in all diagrams of this documentation:
   loads it picks out the byte/half and sign or zero extends it.
 - `mem_wb_reg` stores the ALU result, the load data, `rd` and the WB control.
 
+### Valid bits
+
+Every pipeline register also carries a `valid` bit: 1 for a real instruction, 0 for a bubble or
+a flushed instruction. It does not change what the core computes. When a valid instruction leaves
+WB the core pulses `retire`, which the testbench counts to get the CPI
+(see [performance.md](performance.md)).
+
 ### WB: write back
 
 - MemtoReg mux: load data or ALU result.
@@ -91,13 +98,13 @@ Each stage has its own color in all diagrams of this documentation:
 | `riscv_top` | `rtl/riscv_top.sv` | top | `clk, rst`. Parameters `IMEM_WAIT`, `DMEM_WAIT` |
 | `riscv_core` | `rtl/riscv_core.sv` | all | clock/reset, instruction port, data port. Parameter `RESET_PC` |
 | `pc_reg` | `rtl/pc_reg.sv` | IF | `pc_write, next_pc` -> `pc` |
-| `if_id_reg` | `rtl/if_id_reg.sv` | IF/ID | `en, flush, if_pc, if_instr` -> `id_pc, id_instr` |
+| `if_id_reg` | `rtl/if_id_reg.sv` | IF/ID | `en, flush, if_pc, if_instr` -> `id_pc, id_instr, id_valid` |
 | `control` | `rtl/control.sv` | ID | `opcode` -> `reg_write, mem_read, mem_write, mem_to_reg, alu_src, alu_op, branch, alu_src_a, jal, jalr` |
 | `regfile` | `rtl/regfile.sv` | ID / WB | `rs1_addr, rs2_addr, we, rd_addr, rd_data` -> `rs1_data, rs2_data` |
 | `imm_gen` | `rtl/imm_gen.sv` | ID | `instr` -> `imm` |
 | `branch_unit` | `rtl/branch_unit.sv` | ID | `a, b, funct3` -> `taken` |
 | `hazard_unit` | `rtl/hazard_unit.sv` | ID | `id_rs1, id_rs2, id_branch, id_jalr, id_take, ex_rd, ex_reg_write, ex_mem_read, mem_rd, mem_mem_read, imem_req, imem_ready, dmem_req, dmem_ready` -> `pc_write, if_id_write, if_flush, id_ex_bubble, pipe_write` |
-| `id_ex_reg` | `rtl/id_ex_reg.sv` | ID/EX | `en, bubble`, `id_*` data and control -> `ex_*` |
+| `id_ex_reg` | `rtl/id_ex_reg.sv` | ID/EX | `en, bubble`, `id_*` data, control and valid -> `ex_*` |
 | `forwarding_unit` | `rtl/forwarding_unit.sv` | EX (+ID) | `ex_rs1, ex_rs2, id_rs1, id_rs2, mem_reg_write, mem_rd, wb_reg_write, wb_rd` -> `forward_a, forward_b, forward_id_a, forward_id_b` |
 | `alu_control` | `rtl/alu_control.sv` | EX | `alu_op, funct3, funct7_5` -> `alu_ctrl` |
 | `alu` | `rtl/alu.sv` | EX | `a, b, alu_op` -> `result` |
@@ -125,6 +132,7 @@ Each stage has its own color in all diagrams of this documentation:
 | `dmem_wdata` | out | 32 | store data, already on the right byte lanes |
 | `dmem_rdata` | in | 32 | load data (whole word), valid when `dmem_ready` is high |
 | `dmem_ready` | in | 1 | data memory is done |
+| `retire` | out | 1 | one pulse per finished instruction (performance counting, like `minstret`) |
 
 ## Control signals
 

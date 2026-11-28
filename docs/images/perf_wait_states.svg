@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="410" viewBox="0 0 930 410">
+<defs></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="start" dominant-baseline="middle" font-weight="bold" style="" fill="#191919"><tspan x="20" y="24.0">CPI against memory wait states</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="20" y="44.0">Left: only the instruction memory is slow. Right: only the data memory is slow.</tspan></text>
+<polyline points="20,70 38,70" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="44" y="70.0">c_test</tspan></text>
+<polyline points="99.6,70 117.6,70" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="123.6" y="70.0">fib_test</tspan></text>
+<polyline points="192.39999999999998,70 210.39999999999998,70" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="216.39999999999998" y="70.0">sort_test</tspan></text>
+<polyline points="291.79999999999995,70 309.79999999999995,70" fill="none" stroke="#f2a600" stroke-width="2" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="315.79999999999995" y="70.0">compliance (38 programs)</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#191919"><tspan x="225.0" y="94.0">instruction memory wait states</tspan></text>
+<polyline points="60,340.0 390,340.0" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="52" y="340.0">0</tspan></text>
+<polyline points="60,301.6666666666667 390,301.6666666666667" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="52" y="301.7">1</tspan></text>
+<polyline points="60,263.33333333333337 390,263.33333333333337" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="52" y="263.3">2</tspan></text>
+<polyline points="60,225.0 390,225.0" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="52" y="225.0">3</tspan></text>
+<polyline points="60,186.66666666666669 390,186.66666666666669" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="52" y="186.7">4</tspan></text>
+<polyline points="60,148.33333333333331 390,148.33333333333331" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="52" y="148.3">5</tspan></text>
+<polyline points="60,110.0 390,110.0" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="52" y="110.0">6</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="60.0" y="356.0">0</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="170.0" y="356.0">1</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="280.0" y="356.0">2</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="390.0" y="356.0">3</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="225.0" y="378.0">wait states</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666" transform="rotate(-90 20 225.0)"><tspan x="20" y="225.0">CPI</tspan></text>
+<polyline points="60.0,291.7970357830445 170.0,243.59117993659646 280.0,195.38772427758138 390.0,147.18426861856628" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="60.0" cy="291.7970357830445" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="170.0" cy="243.59117993659646" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="280.0" cy="195.38772427758138" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="390.0" cy="147.18426861856628" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<polyline points="60.0,281.47472599378375 170.0,222.93657286212914 280.0,164.40799520069808 390.0,105.87941753926702" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="60.0" cy="281.47472599378375" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="170.0" cy="222.93657286212914" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="280.0" cy="164.40799520069808" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="390.0" cy="105.87941753926702" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polyline points="60.0,286.7830540037244 170.0,233.375350140056 280.0,180.11671335200745 390.0,126.85807656395895" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="60.0" cy="286.7830540037244" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="170.0" cy="233.375350140056" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="280.0" cy="180.11671335200745" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="390.0" cy="126.85807656395895" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<polyline points="60.0,295.6224684877353 170.0,251.0579893973396 280.0,206.6580479396364 390.0,162.2581064819332" fill="none" stroke="#f2a600" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="60.0" cy="295.6224684877353" r="4.5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="170.0" cy="251.0579893973396" r="4.5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="280.0" cy="206.6580479396364" r="4.5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="390.0" cy="162.2581064819332" r="4.5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="400.0" y="105.9">6.11</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="400.0" y="126.9">5.56</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="400.0" y="147.2">5.03</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="400.0" y="162.3">4.64</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#191919"><tspan x="725.0" y="94.0">data memory wait states</tspan></text>
+<polyline points="560,340.0 890,340.0" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="552" y="340.0">0</tspan></text>
+<polyline points="560,301.6666666666667 890,301.6666666666667" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="552" y="301.7">1</tspan></text>
+<polyline points="560,263.33333333333337 890,263.33333333333337" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="552" y="263.3">2</tspan></text>
+<polyline points="560,225.0 890,225.0" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="552" y="225.0">3</tspan></text>
+<polyline points="560,186.66666666666669 890,186.66666666666669" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="552" y="186.7">4</tspan></text>
+<polyline points="560,148.33333333333331 890,148.33333333333331" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="552" y="148.3">5</tspan></text>
+<polyline points="560,110.0 890,110.0" fill="none" stroke="#e3e3e3" stroke-width="1" stroke-linejoin="round"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="552" y="110.0">6</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="560.0" y="356.0">0</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="670.0" y="356.0">1</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="780.0" y="356.0">2</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="890.0" y="356.0">3</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666"><tspan x="725.0" y="378.0">wait states</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#666666" transform="rotate(-90 520 225.0)"><tspan x="520" y="225.0">CPI</tspan></text>
+<polyline points="560.0,291.7970357830445 670.0,285.2694516364602 780.0,278.74186748987586 890.0,272.2142833432915" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="560.0" cy="291.7970357830445" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="670.0" cy="285.2694516364602" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="780.0" cy="278.74186748987586" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="890.0" cy="272.2142833432915" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<polyline points="560.0,281.47472599378375 670.0,269.4285402693713 780.0,257.38235454495884 890.0,245.3361688205464" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="560.0" cy="281.47472599378375" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="670.0" cy="269.4285402693713" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="780.0" cy="257.38235454495884" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="890.0" cy="245.3361688205464" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polyline points="560.0,286.7830540037244 670.0,275.54003724394784 780.0,264.2970204841713 890.0,253.05400372439476" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="560.0" cy="286.7830540037244" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="670.0" cy="275.54003724394784" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="780.0" cy="264.2970204841713" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="890.0" cy="253.05400372439476" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<polyline points="560.0,295.6224684877353 670.0,294.2660639642267 780.0,292.9096594407181 890.0,291.5532549172094" fill="none" stroke="#f2a600" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="560.0" cy="295.6224684877353" r="4.5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="670.0" cy="294.2660639642267" r="4.5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="780.0" cy="292.9096594407181" r="4.5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<circle cx="890.0" cy="291.5532549172094" r="4.5" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="900.0" y="245.3">2.47</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="900.0" y="259.3">2.27</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="900.0" y="273.3">1.77</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#191919"><tspan x="900.0" y="291.6">1.26</tspan></text>
+</svg>

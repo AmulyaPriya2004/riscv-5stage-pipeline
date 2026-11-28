@@ -20,6 +20,10 @@
 #   make c                  run all C programs (output is checked)
 #   make c-hex              rebuild them (needs a RISC-V GCC)
 #
+# Performance:
+#   make perf               CPI of all programs with 16 wait-state settings,
+#                           tables in build/perf_report.md, charts in docs/images
+#
 # Second simulator (needs Verilator 5):
 #   make verilator          all programs on Verilator builds
 #
@@ -59,6 +63,7 @@ SEEDS ?= $(shell seq 1 20)
 # wait-state settings: <imem>_<dmem>
 CONFIGS       ?= 0_0 2_3
 SWEEP_CONFIGS  = 0_0 1_0 0_1 1_1 2_3 3_1
+PERF_CONFIGS   = $(foreach i,0 1 2 3,$(foreach d,0 1 2 3,$(i)_$(d)))
 
 IVERILOG = iverilog -g2012
 VVP      = vvp -n
@@ -77,7 +82,7 @@ RISCV_TESTS ?= riscv-tests
 
 PROG ?= tests/directed/hex/fib_test.hex
 
-.PHONY: all unit directed compliance random c hello test sweep regress lint run wave \
+.PHONY: all unit directed compliance random c hello test sweep regress perf lint run wave \
         verilator synth synth-xilinx hex compliance-hex random-hex c-hex clean
 .SECONDARY:
 
@@ -133,6 +138,10 @@ sweep: $(addprefix build/sim_w,$(SWEEP_CONFIGS))
 	$(RUN) $(addprefix --sim ,$^) $(SUITES)
 
 regress: lint unit sweep
+
+perf: $(addprefix build/sim_w,$(PERF_CONFIGS))
+	$(RUN) $(addprefix --sim ,$^) --csv build/perf.csv $(SUITES) | tail -1
+	python3 scripts/perf_report.py build/perf.csv --images docs/images -o build/perf_report.md
 
 lint:
 	$(VERILATOR) --lint-only -Wall --top-module riscv_top $(RTL)

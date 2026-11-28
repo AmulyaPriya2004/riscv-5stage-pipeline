@@ -148,6 +148,27 @@ fix. Cost: 33 flip-flops, about 50 LUTs.
 **Result:** lint clean, 11/11 unit testbenches, 408/408 runs (68 programs x 6 wait-state settings),
 136/136 on Verilator with the same cycle counts as Icarus.
 
+## Step 7: CPI counter and performance analysis
+
+**Goal:** measure the CPI and explain where the cycles go.
+
+- A `valid` bit in every pipeline register (0 for bubbles and flushed instructions) and a new
+  core output `retire` (one pulse per finished instruction, like `minstret`).
+- `tb_top` puts every cycle into one group (instruction, load-use, branch stall, flush, memory
+  freeze) and prints a `PERF` line. All counting is now done in one `always` block, so Icarus and
+  Verilator give exactly the same numbers (before, the hazard counters could differ by one in the
+  last cycle).
+- `run_tests.py --csv`, `scripts/perf_report.py`, and `make perf` (68 programs x 16 wait-state
+  settings = 1,088 runs) with tables and two charts.
+- Checks of the measurement: `cycles = instructions + lost cycles + 3` holds for every run;
+  the instruction count of `alu_test` matches its disassembly; the estimate for branches in EX
+  matches the two cycle counts measured with the old EX version (step 2) to within 1 cycle.
+
+**Findings** (details in `docs/performance.md`): CPI 1.16-1.53 without wait states; flushes from
+taken branches and calls cost the most in C code; deciding branches in ID saves 7-10 % for C code
+but costs 3.5-5.5 % for the test programs; instruction memory wait states multiply the CPI by
+(N + 1), while data memory wait states add little and are hidden when both memories are slow.
+
 ## Ideas for later
 
 - Exceptions and a few CSRs (`mcause`, `mepc`, `mtvec`) to run the standard riscv-tests environment.

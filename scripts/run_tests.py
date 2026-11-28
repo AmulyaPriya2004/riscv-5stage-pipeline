@@ -14,8 +14,12 @@
 # If a program has an expected-output file (<name>.expected next to the hex
 # folder, used by the C programs), every line in it must appear in the
 # simulator output exactly as often as in the file.
+#
+# --csv FILE writes cycles, instructions, CPI and the lost-cycle groups of
+# every run to a CSV file (used by scripts/perf_report.py).
 
 import argparse
+import csv
 import glob
 import os
 import re
@@ -74,10 +78,16 @@ def run_one(sim, program):
     if checker_errors:
         result = result.replace("PASS", "FAIL", 1) + f"  [{checker_errors} checker errors]"
     stats = {}
+    perf = {}
     for line in out.splitlines():
         if line.startswith("STATS"):
             stats = {k: int(v) for k, v in re.findall(r"(\w+)=(\d+)", line)}
-    return sim, program, result.startswith("PASS"), result, stats
+        if line.startswith("PERF"):
+            perf = {k: v for k, v in re.findall(r"(\w+)=([\d.]+)", line)}
+    waits = re.search(r"imem wait (\d+), dmem wait (\d+)", result)
+    if waits and perf:
+        perf["imem_wait"], perf["dmem_wait"] = waits.group(1), waits.group(2)
+    return sim, program, result.startswith("PASS"), result, stats, perf
 
 
 def main():
@@ -85,6 +95,7 @@ def main():
     parser.add_argument("--sim", action="append", required=True, help="compiled simulator (can be given more than once)")
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
     parser.add_argument("-v", "--verbose", action="store_true", help="print every result")
+    parser.add_argument("--csv", help="write performance numbers of every run to this file")
     parser.add_argument("paths", nargs="+", help="hex files or folders with hex files")
     args = parser.parse_args()
 
@@ -101,7 +112,7 @@ def main():
     suites = {}
     failed = []
     totals = {name: 0 for name, _ in COUNTERS}
-    for sim, program, ok, line, stats in results:
+    for sim, program, ok, line, stats, perf in results:
         suite = os.path.dirname(os.path.dirname(program)) or os.path.dirname(program)
         key = (suite, os.path.basename(sim))
         passed, total = suites.get(key, (0, 0))
@@ -125,6 +136,22 @@ def main():
     for name, text in COUNTERS:
         note = "" if totals[name] > 0 else "   <-- never happened"
         print(f"  {text:34s} {totals[name]:>10d}{note}")
+
+    if args.csv:
+        fields = ["suite", "program", "simulator", "imem_wait", "dmem_wait", "cycles", "instret",
+                  "cpi", "load_use", "branch_stall", "flush", "mem_freeze"]
+        with open(args.csv, "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=fields)
+            w.writeheader()
+            for sim, program, ok, line, stats, perf in results:
+                if not perf:
+                    continue
+                row = {k: perf.get(k, "") for k in fields}
+                row["suite"] = os.path.basename(os.path.dirname(os.path.dirname(program)))
+                row["program"] = os.path.basename(program)[:-len(".hex")]
+                row["simulator"] = os.path.basename(sim)
+                w.writerow(row)
+        print(f"\nPerformance numbers written to {args.csv}")
 
     print()
     if failed:

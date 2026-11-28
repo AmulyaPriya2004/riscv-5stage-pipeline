@@ -61,6 +61,7 @@ Other targets:
 | `make directed` / `make compliance` / `make random` | one program suite | about 1 s |
 | `make hello` / `make c` | Hello World / all C programs | seconds |
 | `make sweep` | all 68 programs with 6 wait-state settings | under a minute |
+| `make perf` | CPI of all programs with 16 wait-state settings, tables and charts ([performance.md](performance.md)) | about 10 s |
 | `make regress` | lint + unit + sweep: everything | under a minute |
 | `make verilator` | all programs on Verilator builds | under a minute |
 | `make test CONFIGS="1_4 0_2"` | choose your own wait states (`<imem>_<dmem>`) | |
@@ -83,10 +84,13 @@ This prints every register write and the hazard counters:
      8  x1  <= 00000010
     ...
 STATS fwd_ex_mem=... load_use=... flush=... imem_wait=0 dmem_wait=0
+PERF cycles=9333 instret=6113 cpi=1.526 load_use=640 branch_stall=967 flush=1610 mem_freeze=0
 PASS  tests/directed/hex/fib_test.hex                9333 cycles  (imem wait 0, dmem wait 0)
 ```
 
-The first number is the cycle, then the register and the value written.
+The first number is the cycle, then the register and the value written. The `PERF` line gives
+the number of cycles, finished instructions, the CPI and where the lost cycles went (see
+[performance.md](performance.md)).
 `WARNING: ... $readmemh ... Not enough words` is normal: the program is smaller than the 4 KB memory.
 
 ### Without make
@@ -270,10 +274,8 @@ make verilator
 ```
 
 This builds the same testbench with Verilator (`build/vsim_w0_0`, `build/vsim_w2_3`) and runs all
-programs on it. Both simulators give exactly the same cycle count for every program, in both
-wait-state settings. (The summed hazard counters can differ by one in the last cycle of a
-program, because two testbench blocks run on the same clock edge and their order is not fixed by
-the language. The design itself behaves the same.)
+programs on it. Both simulators give exactly the same cycle count, instruction count and hazard
+counters for every program, in both wait-state settings.
 
 ## 8. Implementation (synthesis)
 
@@ -301,8 +303,8 @@ Results for `riscv_core` (memories not included):
 
 | Target | Result |
 |--------|--------|
-| Generic (`synth`) | 8,618 cells, 1,465 flip-flops, no latches, `check -assert` passes, 0 warnings |
-| Xilinx 7-series (`synth_xilinx`) | about 2,320 LUTs (LUT2-LUT6), 1,465 flip-flops (FDRE/FDSE), 57 CARRY4 |
+| Generic (`synth`) | 8,654 cells, 1,469 flip-flops, no latches, `check -assert` passes, 0 warnings |
+| Xilinx 7-series (`synth_xilinx`) | about 2,310 LUTs (LUT2-LUT6), 1,469 flip-flops (FDRE/FDSE), 57 CARRY4 |
 
 1,024 of the flip-flops are the register file (32 x 32 bits). It has a reset, so it is built
 from flip-flops instead of LUT RAM; removing the reset of the register file would make it much
