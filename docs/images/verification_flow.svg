@@ -33,13 +33,13 @@
 <text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="910.0" y="148.0">riscv_top (DUT)</tspan></text>
 <text font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#555555"><tspan x="910.0" y="163.8">core + instr_mem + data_mem</tspan><tspan x="910.0" y="175.8">IMEM_WAIT / DMEM_WAIT</tspan></text>
 <rect x="785" y="210" width="250" height="36" rx="6" fill="#fde0e0" stroke="#d84a4a" stroke-width="1.6"/>
-<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="910.0" y="228.0">TOHOST monitor: pass / fail</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="910.0" y="228.0">TOHOST: result when the store retires</tspan></text>
 <rect x="785" y="256" width="250" height="36" rx="6" fill="#ffe3bf" stroke="#e07000" stroke-width="1.6"/>
-<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="910.0" y="274.0">memory protocol checker</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="910.0" y="274.0">memory protocol + reset checks</tspan></text>
 <rect x="785" y="302" width="250" height="36" rx="6" fill="#ffe3bf" stroke="#e07000" stroke-width="1.6"/>
-<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="910.0" y="320.0">x0 checker, console 0xFF8</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="910.0" y="320.0">x0, byte enables, valid bits</tspan></text>
 <rect x="785" y="348" width="250" height="36" rx="6" fill="#dbeafb" stroke="#2f7fd1" stroke-width="1.6"/>
-<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="910.0" y="366.0">hazard counters (+STATS)</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#222222"><tspan x="910.0" y="366.0">PERF + hazard counters</tspan></text>
 <polyline points="710,220 760,220" fill="none" stroke="#37474f" stroke-width="2" stroke-linejoin="round" marker-end="url(#m37474f)"/>
 <rect x="1110" y="120" width="175" height="95" rx="6" fill="#ffffff" stroke="#37474f" stroke-width="1.6"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="1197.5" y="147.7">run_tests.py</tspan></text>
@@ -47,7 +47,7 @@
 <polyline points="1060,167 1110,167" fill="none" stroke="#37474f" stroke-width="2" stroke-linejoin="round" marker-end="url(#m37474f)"/>
 <rect x="1110" y="260" width="175" height="95" rx="6" fill="#e7f5d9" stroke="#6aaa3a" stroke-width="1.6"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="1197.5" y="287.7">Summary</tspan></text>
-<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#555555"><tspan x="1197.5" y="304.7">pass / fail per suite</tspan><tspan x="1197.5" y="317.9">hazard coverage</tspan><tspan x="1197.5" y="331.1">408 runs</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#555555"><tspan x="1197.5" y="304.7">exactly one result line</tspan><tspan x="1197.5" y="317.9">console compared byte for byte</tspan><tspan x="1197.5" y="331.1">+ reset and negative tests</tspan></text>
 <polyline points="1197,215 1197,260" fill="none" stroke="#37474f" stroke-width="2" stroke-linejoin="round" marker-end="url(#m37474f)"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#1565c0"><tspan x="420" y="400.0">make test  /  make sweep  /  make regress</tspan></text>
 <rect x="15" y="440" width="1290" height="195" rx="10" fill="#fffaf2" stroke="#ffcc80" stroke-width="1.5"/>
@@ -77,5 +77,5 @@
 <text font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" dominant-baseline="middle" font-weight="normal" style="" fill="#444444"><tspan x="35" y="600.0">Directed corner cases + random inputs against reference models  (about 55,000 checks).</tspan></text>
 <rect x="1085" y="532" width="195" height="60" rx="6" fill="#ffebee" stroke="#d32f2f" stroke-width="1.6"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="bold" style="" fill="#222222"><tspan x="1182.5" y="556.0">Mutation check</tspan></text>
-<text font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#555555"><tspan x="1182.5" y="571.8">12 injected bugs, all caught</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" dominant-baseline="middle" font-weight="normal" style="" fill="#555555"><tspan x="1182.5" y="571.8">19 injected bugs, all caught</tspan></text>
 </svg>

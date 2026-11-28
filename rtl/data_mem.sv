@@ -1,7 +1,8 @@
 // Data memory with byte enables and the same req/ready handshake as
 // the instruction memory (see instr_mem.sv).
 //
-//  - read:  rdata is valid in the cycle where ready is high
+//  - read:  rdata is valid in the cycle where ready is high (garbage in
+//           every other cycle, on purpose)
 //  - write: the write happens on the clock edge at the end of the
 //           cycle where ready is high
 
@@ -26,20 +27,20 @@ module data_mem #(
   localparam int AW = $clog2(DEPTH);
 
   logic [31:0]   mem [0:DEPTH-1];
-  logic [7:0]    wait_count;
+  int            wait_count;
   logic [AW-1:0] index;
 
   assign index = addr[AW+1:2];
 
   always_ff @(posedge clk) begin
     if (rst || !req || ready)
-      wait_count <= 8'd0;
+      wait_count <= 0;
     else
-      wait_count <= wait_count + 8'd1;
+      wait_count <= wait_count + 1;
   end
 
-  assign ready = req && (wait_count == WAIT_STATES[7:0]);
-  assign rdata = mem[index];
+  assign ready = req && (wait_count == WAIT_STATES);
+  assign rdata = ready ? mem[index] : 32'hBADBAD00;
 
   always_ff @(posedge clk) begin
     if (req && we && ready) begin

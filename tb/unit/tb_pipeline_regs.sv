@@ -17,7 +17,9 @@ module tb_pipeline_regs;
 
   always #5 clk = ~clk;
 
-  task expect_eq(input string name, input logic [63:0] got, input logic [63:0] expected);
+  // 128 bits: wide enough for the largest group of fields compared below
+  // (an earlier 64-bit version silently cut off the upper bits)
+  task expect_eq(input string name, input logic [127:0] got, input logic [127:0] expected);
     checks++;
     if (got !== expected) begin
       $display("  %s: got %0h, expected %0h", name, got, expected);
@@ -213,6 +215,23 @@ module tb_pipeline_regs;
     memwb_en = 0; w_rw_in = 0; w_rd_in = 0; w_valid_in = 0;
     @(negedge clk);
     expect_eq("mem/wb hold", {w_rd, w_rw, w_valid}, {5'd3, 1'b1, 1'b1});
+
+    // ---- every data bit: all ones, then all zeros ----
+    // (random values alone can miss a bit that happens to be 0 in them)
+    for (int k = 0; k < 2; k++) begin
+      logic [31:0] v;
+      v = (k == 0) ? 32'hFFFF_FFFF : 32'h0000_0000;
+      if_pc = v; if_instr = v; ifid_en = 1; ifid_flush = 0;
+      d_pc = v; d_rs1_data = v; d_rs2_data = v; d_imm = v; idex_en = 1; idex_bubble = 0;
+      e_alu = v; e_store = v; exmem_en = 1;
+      w_alu_in = v; w_load_in = v; memwb_en = 1;
+      @(negedge clk);
+      expect_eq($sformatf("all bits %h if/id", v),  {id_pc, id_instr}, {v, v});
+      expect_eq($sformatf("all bits %h id/ex", v),  {q_pc, q_rs1_data, q_rs2_data, q_imm}, {v, v, v, v});
+      expect_eq($sformatf("all bits %h ex/mem", v), {m_alu, m_store}, {v, v});
+      expect_eq($sformatf("all bits %h mem/wb", v), {w_alu, w_load}, {v, v});
+    end
+    ifid_en = 0; idex_en = 0; exmem_en = 0; memwb_en = 0;
 
     // ---- reset in the middle clears control everywhere ----
     rst = 1;

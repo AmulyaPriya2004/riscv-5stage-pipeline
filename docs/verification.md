@@ -10,7 +10,7 @@ catch them.
 
 ```sh
 make            # unit tests + all programs (no wait states and imem 2 / dmem 3)
-make regress    # lint + unit tests + all programs with 6 wait-state settings (408 runs)
+make regress    # lint + unit + all programs with 6 wait-state settings (408 runs) + reset + negative tests
 ```
 
 | Command | What it runs |
@@ -22,6 +22,8 @@ make regress    # lint + unit tests + all programs with 6 wait-state settings (4
 | `make c`          | C programs (Hello World and `c_test`), output compared with `.expected` files |
 | `make test`       | all three program suites with the settings in `CONFIGS` (default `0_0 2_3`) |
 | `make sweep`      | all programs with wait states `0_0 1_0 0_1 1_1 2_3 3_1` (imem_dmem) |
+| `make reset-test` | directed and compliance programs, reset again after 3, 7, 13, 29, 41 or 97 cycles |
+| `make negative`   | programs that must FAIL: checks that the test flow catches bad results |
 | `make lint`       | `verilator --lint-only -Wall` on the RTL |
 | `make verilator`  | all programs on Verilator builds (second simulator) |
 | `make run PROG=<hex>`  | one program, prints every register write and the hazard counters |
@@ -46,8 +48,8 @@ Each testbench prints `PASS <name> (<n> checks)` or the failing cases and `FAIL`
 | `tb_hazard_unit`     | every stall / flush / freeze case and their priority, plus 10,000 random inputs against a model | 10,025 |
 | `tb_load_store_unit` | every load and store type at every offset, checked byte by byte | 8,082 |
 | `tb_regfile`         | reset, all 32 registers on both ports, x0, write enable, same-cycle bypass | 103 |
-| `tb_pipeline_regs`   | PC and the four pipeline registers: reset, load, hold, flush, bubble | 26 |
-| `tb_memory`          | ready timing with 0, 2 and 3 wait states, counter restart, byte enables, no write before ready | 22 |
+| `tb_pipeline_regs`   | PC and the four pipeline registers: reset, load, hold, flush, bubble, valid bits, every data bit (all ones / all zeros) | 42 |
+| `tb_memory`          | ready timing with 0, 2, 3 and 256 wait states, counter restart, garbage read data outside the ready cycle, byte enables, no write before ready | 26 |
 
 ## 2. Programs on the whole core
 
@@ -88,9 +90,12 @@ script runs every instruction through its own small RV32I model and finishes the
 **C programs** are compiled with GCC (`-O2`) together with a small startup file (`crt0.S`) and a
 `printf` that writes to the console address `0x0FF8`. `hello` prints Hello World. `c_test` checks
 multiply / divide through `libgcc`, recursion, sorting, `.bss`, strings, structs, pointers,
-`char` / `short` types, function pointers, a `switch` jump table and shifts, and returns the number
-of failed checks. The runner also compares the printed text with `tests/c/<name>.expected`, line by
-line, so a character printed twice or not at all fails the test. See
+`char` / `short` types, indirect calls through a function-pointer table, a `switch` jump table and
+shifts, and returns the number of failed checks. The inputs of the function-pointer and `switch`
+checks come from `volatile` variables, so the compiler cannot work them out in advance; the
+disassembly shows the indirect calls (`jalr a5`) and the jump through the table (`lw` from
+`.rodata`, then `jr a5`). The runner compares the printed text with `tests/c/<name>.expected`
+byte for byte, so a missing, extra, doubled or reordered character fails the test. See
 [simulation_and_implementation.md](simulation_and_implementation.md#6-run-a-c-program-hello-world).
 
 ### How a program reports its result
@@ -117,6 +122,8 @@ TEST_END
 |---------|---------|
 | `+HEX=<file>` | program for the instruction memory |
 | `+DHEX=<file>` | initial data memory (optional) |
+| `+CONSOLE=<file>` | console output to a file instead of the screen (the runner always uses this) |
+| `+RESET_AT=<n>` | reset the core again after `n` cycles; the program starts over |
 | `+TRACE` | print every register write |
 | `+STATS` | print the hazard counters at the end |
 | `+VCD` | write `build/wave.vcd` |
@@ -125,17 +132,48 @@ TEST_END
 While a program runs, `tb_top` also checks:
 
 - **memory protocol**: a request that was waiting in the last cycle must still be there, with the
-  same address (and data / byte enables for writes)
+  same address (and data / byte enables for writes). A reset cancels waiting requests.
 - **x0**: register 0 must stay zero
+- **TOHOST and console writes**: TOHOST must be written with `sw` (all 4 byte enables), a console
+  character needs byte enable 0
+- **reset**: while reset is high there is no data request and no `retire` pulse
+- **valid bits**: the core's valid bit in WB must match the testbench's own copy of the pipeline
 
 A program that passes its own checks but triggers one of these is reported as `FAIL`.
+
+### When does a run pass?
+
+The runner (`scripts/run_tests.py`) only counts a run as passed if:
+
+1. the simulator exits normally,
+2. its output has **exactly one** result line, and it starts with `PASS`,
+3. the console output, which goes to its own file so a program cannot print a fake result line,
+   is **byte for byte** the expected file (or empty if the program has no `.expected` file).
+
+`tests/negative/` has programs that break each rule on purpose: one prints a line starting with
+`PASS` and then fails, one prints the wrong text, one prints an extra line, one writes TOHOST with
+`sb`, and one never ends. `make negative` checks that all of them fail.
+
+### Reset in the middle of a program
+
+`make reset-test` runs the directed and compliance programs again with a reset after 3, 7, 13,
+29, 41 or 97 cycles (552 runs). The testbench reloads the program's initial data, the program
+starts over and must still pass, and the reset checker must stay quiet. Across a wider sweep of
+reset points, resets hit the core while a load or store was waiting for memory and while one was
+completing in that very cycle; none of these accesses happened.
+
+### Read data only in the ready cycle
+
+The memory models return the garbage value `0xBADBAD00` in every cycle except the ready cycle, as
+the interface allows. So every program run also checks that the core only takes read data when
+`ready` is high, including a load that finishes while the pipeline is frozen.
 
 ### Performance counters
 
 `tb_top` also prints a `PERF` line with cycles, finished instructions (from the core's `retire`
-output), CPI and the lost cycles per group. The groups add up exactly:
-`cycles = instructions + lost cycles + 3` for all 1,088 runs of `make perf`, which checks the
-counters themselves. See [performance.md](performance.md).
+output), CPI and the lost cycles per group. `make perf` only writes its report if every run
+passed and every program finishes the same number of instructions under all 16 wait-state
+settings. See [performance.md](performance.md) for how the counters are checked.
 
 ### Hazard coverage
 
@@ -144,20 +182,24 @@ counts up over all runs and warns if one is zero. Result of `make regress`:
 
 ```
 Hazard coverage (summed over all runs):
-  forward EX/MEM -> EX                    58068
-  forward MEM/WB -> EX                    68370
-  forward EX/MEM -> ID (branch)           33864
-  load-use stall                           7926
-  branch stall, ALU result in EX          21246
-  branch stall, load in MEM                8316
-  IF.Flush (taken branch / jump)          37752
-  instruction memory wait cycles         440346
-  data memory wait cycles                 47586
+  forward EX/MEM -> EX                    30228
+  forward MEM/WB -> EX                    19122
+  forward EX/MEM -> ID (branch)           34050
+  load-use stall                           7974
+  branch stall, ALU result in EX          21414
+  branch stall, load in MEM                8370
+  IF.Flush (taken branch / jump)          38508
+  instruction memory wait cycles         387212
+  data memory wait cycles                 47796
 
 All 408 runs passed.
 ```
 
 ### Second simulator
+
+A forwarding event is only counted if the instruction in EX really uses that operand (a valid
+instruction that reads `rs1` / `rs2`, including store data), so instructions that only have the
+register number in their immediate bits are not counted.
 
 `make verilator` builds the same `tb_top` with Verilator and runs all programs on it. All 136
 runs pass, and every program gives exactly the same cycle count, instruction count and hazard
@@ -166,30 +208,41 @@ Two independent simulators agreeing on every number makes simulator-specific beh
 
 ## 3. Checking the tests themselves (mutation check)
 
-Passing tests only mean something if they would fail on a broken design. 12 different bugs were
-put into a copy of the RTL, one at a time, and all program suites were run (with 0/0 and 2/3 wait
-states). Every bug was caught by at least one suite:
+Passing tests only mean something if they would fail on a broken design. 19 different bugs were
+put into a copy of the RTL, one at a time. For each one the unit testbenches, all program suites
+(0/0 and 2/3 wait states, plus 1/0 and 3/1 where noted) and the reset test were run. Every bug was
+caught:
 
 | Bug put in | Caught by |
 |------------|-----------|
-| no EX/MEM -> EX forwarding (rs2)      | directed, compliance, random |
-| no MEM/WB -> EX forwarding (rs1)      | directed, compliance, random |
-| no EX/MEM -> ID forwarding (rs2)      | directed, compliance, random |
-| no load-use stall                     | directed, compliance, random |
-| no branch stall for ALU result in EX  | directed, compliance, random |
-| no branch stall for load in MEM       | directed, random |
-| no IF.Flush                           | directed, compliance, random |
-| data memory wait states ignored       | all suites (with wait states) + protocol checker |
-| `sra` behaves like `srl`              | directed, compliance, random |
-| `lh` not sign extended                | directed, compliance, random |
-| `jalr` does not clear bit 0           | directed (`branch_test` check 21) |
-| no register file bypass               | directed, compliance, random |
-| finished store sent again during a freeze (the old behavior) | C programs only (doubled characters), with wait states |
+| 1. no EX/MEM -> EX forwarding (rs2)      | unit, programs, reset test |
+| 2. no MEM/WB -> EX forwarding (rs1)      | unit, programs, reset test |
+| 3. no EX/MEM -> ID forwarding (rs2)      | unit, programs, reset test |
+| 4. no load-use stall                     | unit, programs, reset test |
+| 5. no branch stall for ALU result in EX  | unit, programs, reset test |
+| 6. no branch stall for load in MEM       | unit, programs, reset test |
+| 7. no IF.Flush                           | unit, programs, reset test |
+| 8. data memory wait states ignored       | unit, programs (with wait states), protocol checker |
+| 9. `sra` behaves like `srl`              | unit, programs, reset test |
+| 10. `lh` not sign extended               | unit, programs, reset test |
+| 11. `jalr` does not clear bit 0          | programs (`branch_test` check 21) |
+| 12. no register file bypass              | unit, programs, reset test |
+| 13. finished store sent again during a freeze | programs with 1/0 and 3/1 (every program: TOHOST written twice, C output doubled) |
+| 14. load data not kept during a freeze   | programs with 1/0 and 3/1 (garbage read data) |
+| 15. kept instruction fetch ignored       | programs, reset test |
+| 16. data request during reset            | reset test (reset checker) |
+| 17. `retire` pulse during reset          | reset test (reset checker) |
+| 18. flush leaves the valid bit set       | unit, programs (valid-bit check), reset test |
+| 19. bit 31 lost in EX/MEM                | unit, programs, reset test |
 
-Two things are worth noting:
+Things worth noting:
 
-- The official compliance tests alone do not catch the missing branch stall after a load. That is
-  why all three suites are run together.
+- Bugs 13 and 14 only show when the data memory finishes while the instruction memory is still
+  waiting, which needs a slower instruction memory (1/0, 3/1). Both settings are part of
+  `make sweep`. Before the memory models returned garbage outside the ready cycle, bug 14 was not
+  caught by any test.
+- Bugs 16 and 17 are only visible with a reset in the middle of a program, which is why
+  `make reset-test` is part of `make regress`.
 - The first version of the tests missed the `jalr` bit-0 bug. The instruction memory ignores the
   low address bits, so an odd PC still fetches the right instruction. `branch_test` now reads the
   PC with `auipc` after such a jump and compares it with an absolute address (`la` would not work,
@@ -203,8 +256,15 @@ Two things are worth noting:
 | mutation check | no test noticed a `jalr` that keeps bit 0 | new check 21 in `branch_test` |
 | mutation check | protocol checker messages were hidden by the test's own FAIL line | `run_tests.py` now reports checker errors |
 | C Hello World | with wait states every character was printed up to 3 times: a data store that finished while the pipeline was frozen was sent again | `dmem_done` in the MEM stage (see [memory_interface.md](memory_interface.md)) |
+| independent review | a program could print a fake `PASS` line; the output check ignored order and extra lines; TOHOST passed with no bytes written; `make perf` hid failures | console in its own file, exact compare, one result line, byte-enable checks, `make perf` stops on failure; `tests/negative/` checks all of these |
+| independent review | the instruction count stopped when the final store reached MEM, so it depended on the memory timing | the run ends when the store leaves WB; `make perf` checks the count is the same for all settings |
+| independent review | `tb_pipeline_regs` compared only 64 bits; `c_test`'s function-pointer and `switch` checks were computed by the compiler; the memory models kept read data valid after `ready`; `WAIT_STATES` >= 256 wrapped to 0; the protocol checker was not reset | 128-bit compare + all-ones values; `volatile` inputs, checked in the disassembly; garbage outside `ready`; full-width counter; checker reset + `make reset-test` |
+| independent review | a store and a `retire` pulse could still happen on the reset edge; a finished fetch was thrown away and fetched again while the data memory waited | no data request / retire while reset is high; `fetch_done` keeps the fetched instruction |
 
 ## Adding tests
+
+- **Negative**: a program that must fail goes into `tests/negative/` (add it to `NEG_C` or
+  `NEG_ASM` in the Makefile and run `make negative-hex negative`).
 
 - **C**: add `tests/c/my_prog.c`, add `my_prog` to `C_PROGS`, run `make c-hex c`. Optionally save
   its output as `tests/c/my_prog.expected`.

@@ -160,12 +160,15 @@ fix. Cost: 33 flip-flops, about 50 LUTs.
   last cycle).
 - `run_tests.py --csv`, `scripts/perf_report.py`, and `make perf` (68 programs x 16 wait-state
   settings = 1,088 runs) with tables and two charts.
-- Checks of the measurement: `cycles = instructions + lost cycles + 3` holds for every run;
+- Checks of the measurement: `cycles = instructions + lost cycles + 3` holds for every run
+  (*corrected in step 9: this constant only held because every program ends with `j .`, and the
+  instruction count depended on the memory timing*);
   the instruction count of `alu_test` matches its disassembly; the estimate for branches in EX
   matches the two cycle counts measured with the old EX version (step 2) to within 1 cycle.
 
 **Findings** (details in `docs/performance.md`): CPI 1.16-1.53 without wait states; flushes from
 taken branches and calls cost the most in C code; deciding branches in ID saves 7-10 % for C code
+(*corrected in step 9: an estimate, 8.7 % for `c_test`, 0 % for `hello`; `fib_test` is assembly*)
 but costs 3.5-5.5 % for the test programs; instruction memory wait states multiply the CPI by
 (N + 1), while data memory wait states add little and are hidden when both memories are slow.
 
@@ -180,6 +183,61 @@ but costs 3.5-5.5 % for the test programs; instruction memory wait states multip
   which is now documented.
 - The branch handling stays as it is (fetch `pc + 4`, decide branches in ID); the ideas for
   changing it were removed from the docs.
+
+## Step 9: fixes after an independent review
+
+An independent review (a fresh Claude Code session, asked to find errors without changing
+anything) reproduced all results, found no wrong result for any supported instruction, but found
+real weaknesses in how results were judged and measured. All of them were reproduced first, then
+fixed:
+
+**Test flow could accept a failed program**
+- A program could print a line starting with `PASS` and the runner believed it. Now the console
+  goes to its own file, the runner needs exactly one result line from the testbench and a normal
+  simulator exit.
+- The expected-output check ignored line order and extra lines. Now it compares byte for byte.
+- TOHOST passed even when no byte was written. Now TOHOST needs `sw` (all byte enables) and a
+  console character needs byte 0.
+- `make perf` hid failures (`| tail -1`) and put failed runs into the tables. Now it stops, and
+  `perf_report.py` refuses data with failed, missing or duplicate runs.
+- New `tests/negative/`: 5 programs that must fail (fake PASS, wrong output, extra output, TOHOST
+  with `sb`, never ends); `make negative`.
+
+**CPI measurement**
+- The run ended when the final store reached MEM, so `alu_test` counted 137 instructions without
+  wait states and 136 with one. Now the run ends when the store leaves WB (138, the same for all
+  16 settings, and `perf_report.py` checks this for every program).
+- Lost cycles are now attributed at WB with a testbench copy of the pipeline, which is checked
+  against the core's valid bits every cycle. The old "+ 3 proves the counters" claim is gone.
+- The branch-in-EX estimate now matches both old measurements exactly (142 and 9,976).
+
+**Tests that checked less than claimed**
+- `tb_pipeline_regs` compared only 64 bits (a broken bit 31 passed). Now 128 bits, plus all-ones
+  and all-zeros values.
+- `c_test`'s function-pointer and `switch` checks were computed by the compiler. Now their inputs
+  are `volatile`; the disassembly shows `jalr a5` (indirect calls) and `jr a5` (jump table).
+- The memory models kept read data valid after `ready`, so the saved-load-data logic was never
+  tested. Now they return `0xBADBAD00` outside the ready cycle.
+- `WAIT_STATES` of 256 or more wrapped to 0. Now the counter is a full integer (tested at 256).
+- The protocol checker was not reset. Now it is, and `make reset-test` resets the core in the
+  middle of programs (552 runs; resets hit waiting and completing loads and stores).
+
+**Design changes**
+- Reset: no data request and no `retire` pulse while reset is high (checked by the testbench).
+- `fetch_done`: a fetch that finishes while IF/ID is held is kept instead of fetched again
+  (8.5-13 % fewer cycles for `fib_test` with instruction wait states). 33 more flip-flops.
+- Kept the book's simple load-use rule (it also stalls for the `rs2` field of instructions that
+  have an immediate there), but the coverage counters now only count operands that are really used.
+
+**Mutation check** extended from 13 to 19 injected bugs (reset, fetch buffer, valid bit, a lost
+bit 31, kept load data); all caught.
+
+**Docs**: corrected the CPI range wording, the ID-vs-EX claim (estimate, with both percentages),
+the check counts, the port count (172), the `control.sv` comment and the `funct7[5]` wording.
+
+**Result:** lint clean; 11/11 unit testbenches; 408/408 program runs; 552/552 reset runs; 10/10
+negative runs failed as expected; 136/136 on Verilator with identical numbers; 1,088 performance
+runs with all checks passing.
 
 ## Ideas for later
 

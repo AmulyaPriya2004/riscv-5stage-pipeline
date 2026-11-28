@@ -2,8 +2,10 @@
 // Looks only at the opcode. The ALU operation itself is decided later
 // by the ALU control in EX, using ALUOp and funct3/funct7.
 //
-// Anything not in the supported subset (fence, ecall, ebreak, csr, ...)
-// leaves all signals at zero, so it behaves like a nop.
+// An opcode it does not recognize (fence, ecall, ebreak, csr, ...) leaves
+// all signals inactive, so the instruction behaves like a nop. Only the
+// opcode is checked: an M-extension instruction such as mul has the same
+// opcode as add and runs as the base instruction (see docs/instruction_set.md).
 
 module control (
   input  logic [6:0] opcode,

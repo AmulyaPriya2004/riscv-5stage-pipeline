@@ -22,10 +22,12 @@ they need.
 
 1. The core raises `req` and keeps `addr`, `we`, `be` and `wdata` stable until it sees `ready`.
 2. The memory raises `ready` when it is done.
-   - Read: `rdata` is valid in that same cycle.
+   - Read: `rdata` is valid in that same cycle, and only then (the memory models here return the
+     garbage value `0xBADBAD00` in every other cycle, so the tests check that the core respects this).
    - Write: the data is written at the clock edge at the end of that cycle.
 3. With zero wait states `ready` comes in the same cycle as `req`.
 4. If `req` is high again in the next cycle, that is a new request.
+5. Reset cancels a waiting request. While reset is high the core sends no data request.
 
 ![Memory handshake](images/memory_handshake.svg)
 
@@ -37,13 +39,19 @@ nothing else changes either.
 
 ![Memory wait](images/timing_mem_wait.svg)
 
-One detail matters for devices with side effects. The data access can finish while the pipeline
-is still frozen, because the *instruction* memory is still waiting. The MEM stage remembers this
-(`dmem_done` in `riscv_core.sv`): it does not send the access again, and it keeps the load data in
-`dmem_rdata_q` until the pipeline moves on. Without this, a finished store was sent again in every
-frozen cycle. For RAM that is harmless, but the console printed every character up to three times
-with wait states; the C Hello World test found it. The instruction port does not need the same
-logic, because fetching the same instruction again has no side effects.
+**A finished access is kept, not repeated.** The two memories work at the same time, so one can
+finish while the pipeline is still frozen because of the other one:
+
+- **Data side** (`dmem_done`, `dmem_rdata_q` in `riscv_core.sv`): if the data access finishes while
+  the instruction memory is still waiting, the MEM stage remembers it, does not send it again, and
+  keeps the load data until the pipeline moves on. Without this, a finished store was sent again
+  in every frozen cycle. For RAM that is harmless, but the console printed every character up to
+  three times with wait states; the C Hello World test found it.
+- **Instruction side** (`fetch_done`, `fetch_instr_q`): if a fetch finishes while IF/ID is held
+  (a stall, or the data memory is still waiting), the instruction is kept and not fetched again.
+  Fetching twice gives the same instruction, so this is about speed, not correctness: it saves
+  8.5-13 % of the cycles of `fib_test` with 1-3 instruction wait states (see
+  [performance.md](performance.md)).
 
 ## Simulation devices
 
@@ -51,8 +59,8 @@ Two addresses in the data memory range are watched by the testbench (`tb_top.sv`
 
 | Address | Name | A store here ... |
 |---------|------|------------------|
-| `0x0FF8` | CONSOLE | prints the low byte as a character (used by `printf` in the C programs) |
-| `0x0FFC` | TOHOST | ends the program: 1 = pass, `(n << 1) \| 1` = check `n` failed |
+| `0x0FF8` | CONSOLE | prints the low byte as a character (used by `printf` in the C programs). Needs byte enable 0 |
+| `0x0FFC` | TOHOST | ends the program: 1 = pass, `(n << 1) \| 1` = check `n` failed. Must be written with `sw` (all 4 byte enables) |
 
 ## Byte lanes
 
@@ -72,9 +80,11 @@ sign extends (`lb`, `lh`) or zero extends (`lbu`, `lhu`) it. Misaligned accesses
 `instr_mem.sv` and `data_mem.sv` are simple models used for simulation:
 
 - `DEPTH` words (1024 = 4 KB). Only address bits `[11:2]` are used.
-- `WAIT_STATES`: a counter counts the cycles a request has waited, `ready = req && (count == WAIT_STATES)`.
-  The counter starts again after `ready` or when `req` goes low.
-- Reads are combinational in the ready cycle. Writes use the byte enables.
+- `WAIT_STATES`: a counter (a full integer, so any value works) counts the cycles a request has
+  waited, `ready = req && (count == WAIT_STATES)`. The counter starts again after `ready` or when
+  `req` goes low.
+- Reads are combinational in the ready cycle; in every other cycle `rdata` is `0xBADBAD00` on
+  purpose. Writes use the byte enables.
 - The testbench fills them with `$readmemh`.
 
 `riscv_top.sv` connects the core to both models. Its parameters `IMEM_WAIT` and `DMEM_WAIT` set the

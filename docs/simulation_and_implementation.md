@@ -62,7 +62,9 @@ Other targets:
 | `make hello` / `make c` | Hello World / all C programs | seconds |
 | `make sweep` | all 68 programs with 6 wait-state settings | under a minute |
 | `make perf` | CPI of all programs with 16 wait-state settings, tables and charts ([performance.md](performance.md)) | about 10 s |
-| `make regress` | lint + unit + sweep: everything | under a minute |
+| `make regress` | lint + unit + sweep + reset-test + negative | about a minute |
+| `make reset-test` | directed and compliance programs with a reset in the middle (6 reset points) | seconds |
+| `make negative` | programs that must FAIL, to check the test flow itself | seconds |
 | `make verilator` | all programs on Verilator builds | under a minute |
 | `make test CONFIGS="1_4 0_2"` | choose your own wait states (`<imem>_<dmem>`) | |
 
@@ -84,8 +86,8 @@ This prints every register write and the hazard counters:
      8  x1  <= 00000010
     ...
 STATS fwd_ex_mem=... load_use=... flush=... imem_wait=0 dmem_wait=0
-PERF cycles=9333 instret=6113 cpi=1.526 load_use=640 branch_stall=967 flush=1610 mem_freeze=0
-PASS  tests/directed/hex/fib_test.hex                9333 cycles  (imem wait 0, dmem wait 0)
+PASS  tests/directed/hex/fib_test.hex                9334 cycles  (imem wait 0, dmem wait 0)
+PERF cycles=9334 instret=6114 cpi=1.526 fill=4 load_use=640 branch_stall=967 flush=1609 mem_freeze=0
 ```
 
 The first number is the cycle, then the register and the value written. The `PERF` line gives
@@ -106,6 +108,8 @@ iverilog -g2012 -s tb_top -P tb_top.IMEM_WAIT=0 -P tb_top.DMEM_WAIT=0 \
 vvp -n build/sim +HEX=tests/riscv-tests/hex/lw.hex +DHEX=tests/riscv-tests/hex/lw.data.hex
 
 # options: +TRACE  +STATS  +VCD  +MAX_CYCLES=50000
+#          +CONSOLE=out.txt   console output to a file instead of the screen
+#          +RESET_AT=40       reset the core again after 40 cycles (the program starts over)
 ```
 
 A unit testbench:
@@ -303,8 +307,8 @@ Results for `riscv_core` (memories not included):
 
 | Target | Result |
 |--------|--------|
-| Generic (`synth`) | 8,654 cells, 1,469 flip-flops, no latches, `check -assert` passes, 0 warnings |
-| Xilinx 7-series (`synth_xilinx`) | about 2,310 LUTs (LUT2-LUT6), 1,469 flip-flops (FDRE/FDSE), 57 CARRY4 |
+| Generic (`synth`) | 8,736 cells, 1,502 flip-flops, no latches, `check -assert` passes, 0 warnings |
+| Xilinx 7-series (`synth_xilinx`) | about 2,390 LUTs (LUT2-LUT6), 1,502 flip-flops (FDRE/FDSE), 57 CARRY4 |
 
 1,024 of the flip-flops are the register file (32 x 32 bits). It has a reset, so it is built
 from flip-flops instead of LUT RAM; removing the reset of the register file would make it much
@@ -319,7 +323,7 @@ These are the steps to take the core to real hardware. They were **not** done in
    clock after the address, so raise `ready` one cycle after `req` (this is exactly 1 wait state,
    and the core is tested with 1, 2 and 3 wait states on both ports). Load the program with
    `$readmemh` in an `initial` block, which Vivado and Yosys both support for RAM init.
-2. **Top-level wrapper.** The core has 171 port bits, too many for FPGA pins. Make a top module with
+2. **Top-level wrapper.** The core has 172 port bits, too many for FPGA pins. Make a top module with
    only `clk`, a reset button and a few LEDs, with the core and both memories inside. For example,
    show the value stored to TOHOST (`0xFFC`) on the LEDs, so a passing test lights LED 0.
 3. **Reset.** `rst` is synchronous and active high. Synchronize the reset button to the clock.

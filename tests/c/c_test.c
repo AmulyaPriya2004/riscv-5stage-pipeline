@@ -59,21 +59,31 @@ static int str_len(const char *s)
     return n;
 }
 
-static int add(int a, int b) { return a + b; }
-static int sub(int a, int b) { return a - b; }
-static int mul(int a, int b) { return a * b; }
+// noinline + values from volatile variables: the compiler cannot work out
+// the results at compile time, so the program really does indirect calls
+// and really uses the switch jump table (checked in the disassembly)
+__attribute__((noinline)) static int add(int a, int b) { return a + b; }
+__attribute__((noinline)) static int sub(int a, int b) { return a - b; }
+__attribute__((noinline)) static int mul(int a, int b) { return a * b; }
 
-static int day_number(int d)
+int (*ops[3])(int, int) = {add, sub, mul};          // in .data, read at run time
+volatile int op_index[3] = {0, 1, 2};
+volatile int days[8]     = {0, 1, 2, 3, 4, 5, 6, 7};
+volatile int calc_x      = 9;
+
+__attribute__((noinline)) static int calc(int op, int x)
 {
-    // dense cases: the compiler builds a jump table in .rodata (data memory)
-    switch (d) {
-    case 0: return 10;
-    case 1: return 21;
-    case 2: return 32;
-    case 3: return 43;
-    case 4: return 54;
-    case 5: return 65;
-    case 6: return 76;
+    // dense cases, each doing something different with x (only known at run
+    // time): the compiler builds a jump table in .rodata (data memory) and
+    // jumps through it with jr
+    switch (op) {
+    case 0: return x + 100;
+    case 1: return x * 7;
+    case 2: return x << 3;
+    case 3: return x ^ 0x55;
+    case 4: return x - 9;
+    case 5: return x | 0x40;
+    case 6: return (x >> 1) + 3;
     default: return -1;
     }
 }
@@ -132,17 +142,16 @@ int main(void)
     check("short", ss, -30000);
     check("unsigned short", us, 60000);
 
-    // function pointers
-    int (*ops[3])(int, int) = {add, sub, mul};
-    check("ops[0](7,5)", ops[0](7, 5), 12);
-    check("ops[1](7,5)", ops[1](7, 5), 2);
-    check("ops[2](7,5)", ops[2](7, 5), 35);
+    // function pointers (indirect calls through a table)
+    check("ops[0](7,5)", ops[op_index[0]](7, 5), 12);
+    check("ops[1](7,5)", ops[op_index[1]](7, 5), 2);
+    check("ops[2](7,5)", ops[op_index[2]](7, 5), 35);
 
     // switch with a jump table
     int s = 0;
     for (int d = 0; d < 8; d++)
-        s += day_number(d);
-    check("switch sum", s, 300);
+        s += calc(days[d], calc_x);
+    check("switch sum", s, 415);     // 109 + 63 + 72 + 92 + 0 + 73 + 7 - 1
 
     // shifts and bit operations
     volatile unsigned int x = 0xF0F00F0Fu;

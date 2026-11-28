@@ -33,6 +33,9 @@ Each stage has its own color in all diagrams of this documentation:
 - The next PC is `pc + 4`, or the branch/jump target from ID when `id_take` is high.
 - The instruction memory is outside the core (in `riscv_top`). The core sends `imem_req` and
   `imem_addr = pc`, and the instruction comes back on `imem_rdata`.
+- If the fetch finishes while IF/ID is held (a stall or a data memory wait), `fetch_done` and
+  `fetch_instr_q` keep the instruction, so it is not fetched again. Holding IF/ID always holds the
+  PC too, so the kept instruction always belongs to the current PC.
 - `if_id_reg` stores `pc` and the instruction. IF.Flush replaces the instruction with a nop
   (`addi x0, x0, 0`).
 
@@ -120,8 +123,8 @@ WB the core pulses `retire`, which the testbench counts to get the CPI
 | Port | Dir | Width | Meaning |
 |------|-----|------:|---------|
 | `clk` | in | 1 | clock, everything works on the rising edge |
-| `rst` | in | 1 | synchronous reset, active high. PC goes to `RESET_PC` (0) |
-| `imem_req` | out | 1 | instruction request (high whenever not in reset) |
+| `rst` | in | 1 | synchronous reset, active high. PC goes to `RESET_PC` (0); no data request and no `retire` while it is high |
+| `imem_req` | out | 1 | instruction request (not in reset, and not while a finished fetch is kept) |
 | `imem_addr` | out | 32 | PC |
 | `imem_rdata` | in | 32 | instruction, valid when `imem_ready` is high |
 | `imem_ready` | in | 1 | instruction memory is done |

@@ -105,8 +105,9 @@ from the forwarding unit). If it is in MEM/WB, the register file passes it throu
 
 When the instruction or data memory has `req = 1` and `ready = 0`, the hazard unit sets
 `pipe_write = 0`, `pc_write = 0` and `if_id_write = 0`. Every register in the pipeline keeps its
-value until the memory is ready. If the data access finishes before the instruction fetch does,
-the MEM stage remembers it and does not send it again. See [memory_interface.md](memory_interface.md)
+value until the memory is ready. If one memory finishes before the other, its result is kept:
+a finished data access is not sent again (`dmem_done`), and a finished fetch is not repeated
+(`fetch_done`). See [memory_interface.md](memory_interface.md)
 for the handshake.
 
 ![Memory wait](images/timing_mem_wait.svg)

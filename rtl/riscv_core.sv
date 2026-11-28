@@ -54,6 +54,9 @@ module riscv_core #(
   logic [31:0] if_pc;
   logic [31:0] if_pc_plus4;
   logic [31:0] next_pc;
+  logic        fetch_done;      // the fetch at the current PC already finished
+  logic [31:0] fetch_instr_q;   // ... and this is the instruction it returned
+  logic [31:0] if_instr;
 
   // ---------------- ID ----------------
   logic [31:0] id_pc;
@@ -119,8 +122,25 @@ module riscv_core #(
     .pc       (if_pc)
   );
 
-  assign imem_req  = !rst;
+  // An instruction fetch can finish while IF/ID is held (a stall, or the
+  // data memory is still waiting). fetch_done keeps the instruction in
+  // fetch_instr_q, so it is not fetched a second time. Holding IF/ID always
+  // holds the PC too, so the kept instruction belongs to the current PC.
+  always_ff @(posedge clk) begin
+    if (rst || if_id_write)
+      fetch_done <= 1'b0;
+    else if (imem_req && imem_ready)
+      fetch_done <= 1'b1;
+  end
+
+  always_ff @(posedge clk) begin
+    if (imem_req && imem_ready)
+      fetch_instr_q <= imem_rdata;
+  end
+
+  assign imem_req  = !rst && !fetch_done;
   assign imem_addr = if_pc;
+  assign if_instr  = fetch_done ? fetch_instr_q : imem_rdata;
 
   if_id_reg u_if_id (
     .clk      (clk),
@@ -128,7 +148,7 @@ module riscv_core #(
     .en       (if_id_write),
     .flush    (if_flush),
     .if_pc    (if_pc),
-    .if_instr (imem_rdata),
+    .if_instr (if_instr),
     .id_pc    (id_pc),
     .id_instr (id_instr),
     .id_valid (id_valid)
@@ -375,7 +395,7 @@ module riscv_core #(
       dmem_rdata_q <= dmem_rdata;
   end
 
-  assign dmem_req  = (mem_mem_read || mem_mem_write) && !dmem_done;
+  assign dmem_req  = (mem_mem_read || mem_mem_write) && !dmem_done && !rst;
   assign dmem_we   = mem_mem_write;
   assign dmem_addr = mem_alu_result;
   assign mem_rdata = dmem_done ? dmem_rdata_q : dmem_rdata;
@@ -418,6 +438,7 @@ module riscv_core #(
 
   // An instruction is finished when it leaves WB. While the pipeline is
   // frozen it stays in WB, so it is only counted when the pipeline moves.
-  assign retire = wb_valid && pipe_write;
+  // Nothing finishes on a reset edge.
+  assign retire = wb_valid && pipe_write && !rst;
 
 endmodule

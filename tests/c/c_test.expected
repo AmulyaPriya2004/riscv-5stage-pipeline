@@ -20,7 +20,7 @@ C test on the 5-stage RISC-V core
   ok    ops[0](7,5) = 12
   ok    ops[1](7,5) = 2
   ok    ops[2](7,5) = 35
-  ok    switch sum = 300
+  ok    switch sum = 415
   ok    x >> 4 = 252641520
   ok    (int)x >> 4 = -15793936
   ok    x & 0xFF = 15

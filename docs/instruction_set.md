@@ -152,7 +152,7 @@ programs are in [performance.md](performance.md).
 | `ecall`, `ebreak` | nothing (nop): there are no traps |
 | CSR instructions (`csrrw`, `csrr`, ...) | nothing (nop): there are no CSRs, `rd` is not written |
 | other unknown opcodes | nothing (nop) |
-| M extension (`mul`, `div`, `rem`, ...) | **not detected**: they use the same opcode as `add` etc. with `funct7 = 0000001`, and only bit 30 of funct7 is decoded, so they run as the base instruction with the same funct3 (`mul` gives the result of `add`) |
+| M extension (`mul`, `div`, `rem`, ...) | **not detected**: they use the same opcode as `add` etc. with `funct7 = 0000001`, and only instruction bit 30 (`funct7[5]`) is decoded, so they run as the base instruction with the same funct3 (`mul` gives the result of `add`) |
 
 These were checked in simulation (`mul` with 6 and 7 gave 13, and `ecall` / `csrr` left the
 registers unchanged). Compile C code with `-march=rv32i`, so the compiler never generates M

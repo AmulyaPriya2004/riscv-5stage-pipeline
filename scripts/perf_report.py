@@ -5,6 +5,13 @@
 #
 # Prints Markdown tables (CPI, where the lost cycles go, CPI against memory
 # wait states, branches in ID against EX) and draws two SVG charts.
+#
+# Before writing anything it checks the data and stops with an error if
+#   - any run failed,
+#   - a program is missing for a wait-state setting or appears twice,
+#   - a program does not finish the same number of instructions under every
+#     wait-state setting,
+#   - the cycle groups of a run do not add up to its cycle count.
 
 import argparse
 import csv
@@ -19,8 +26,8 @@ from svg import Drawing   # noqa: E402
 PROGRAMS = [("c", "hello"), ("c", "c_test"), ("directed", "fib_test"), ("directed", "sort_test")]
 SUITES   = [("riscv-tests", "compliance (38 programs)"), ("random", "random (20 programs)")]
 
-GROUPS = ["load_use", "branch_stall", "flush", "mem_freeze"]
-GROUP_NAMES = {"load_use": "load-use stall", "branch_stall": "branch stall",
+GROUPS = ["fill", "load_use", "branch_stall", "flush", "mem_freeze"]
+GROUP_NAMES = {"fill": "pipeline fill", "load_use": "load-use stall", "branch_stall": "branch stall",
                "flush": "flush (taken branch / jump)", "mem_freeze": "memory freeze"}
 
 # validated categorical palette (slots 1-5), see the README of docs/
@@ -29,17 +36,40 @@ COLORS = {"base": "#257de0", "load_use": "#f47230", "branch_stall": "#00b894",
 LINE_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600"]
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e3e3e3"
 
-FILL = 3   # cycles before the first instruction finishes (pipeline fill, measured)
+LOST = ["load_use", "branch_stall", "flush"]   # hazard groups shown in the tables
 
 
 def load(path):
-    rows = []
     with open(path) as f:
-        for r in csv.DictReader(f):
-            for k in ["imem_wait", "dmem_wait", "cycles", "instret"] + GROUPS:
-                r[k] = int(r[k])
-            rows.append(r)
-    return rows
+        return list(csv.DictReader(f))
+
+
+def check(rows):
+    """Return a list of problems with the data (empty = fine)."""
+    problems = []
+    for r in rows:
+        if r["result"] != "PASS":
+            problems.append(f"failed run: {r['program']} on {r['simulator']}")
+    if problems:
+        return problems
+    for r in rows:
+        for k in ["imem_wait", "dmem_wait", "cycles", "instret"] + GROUPS:
+            r[k] = int(r[k])
+        if r["cycles"] != r["instret"] + sum(r[g] for g in GROUPS):
+            problems.append(f"cycle groups do not add up: {r['program']} on {r['simulator']}")
+
+    configs = sorted({(r["imem_wait"], r["dmem_wait"]) for r in rows})
+    by_prog = defaultdict(list)
+    for r in rows:
+        by_prog[(r["suite"], r["program"])].append(r)
+    for (suite, prog), rs in sorted(by_prog.items()):
+        seen = sorted((r["imem_wait"], r["dmem_wait"]) for r in rs)
+        if seen != configs:
+            problems.append(f"{suite}/{prog}: not exactly one run per wait-state setting")
+        if len({r["instret"] for r in rs}) != 1:
+            problems.append(f"{suite}/{prog}: instruction count changes with the wait states "
+                            f"({sorted({r['instret'] for r in rs})})")
+    return problems
 
 
 def total(rows):
@@ -81,7 +111,7 @@ def table_cpi(rows):
     lines = ["| Program | Cycles | Instructions | CPI | Load-use | Branch stall | Flush | Lost cycles |",
              "|---------|-------:|-------------:|----:|---------:|-------------:|------:|------------:|"]
     for label, t in entries(rows, 0, 0):
-        lost = sum(t[g] for g in GROUPS)
+        lost = sum(t[g] for g in LOST)
         lines.append(f"| {label} | {t['cycles']:,} | {t['instret']:,} | {cpi(t):.3f} | "
                      f"{t['load_use']:,} | {t['branch_stall']:,} | {t['flush']:,} | "
                      f"{100 * lost / t['cycles']:.1f} % |")
@@ -95,7 +125,7 @@ def table_cpi_parts(rows):
         n = t["instret"]
         lines.append(f"| {label} | {cpi(t):.3f} | 1 | {t['load_use'] / n:.3f} | "
                      f"{t['branch_stall'] / n:.3f} | {t['flush'] / n:.3f} | "
-                     f"{FILL * t['runs'] / n:.3f} |")
+                     f"{t['fill'] / n:.3f} |")
     return "\n".join(lines)
 
 
@@ -115,18 +145,14 @@ def table_waits(rows, waits):
 def table_branch_ex(rows):
     # With branches decided in EX: a taken branch / jump flushes 2 instructions
     # instead of 1, and there are no branch stalls (only the load-use stall).
-    lines = ["| Program | Branch in ID (measured) | Branch in EX (estimated) | Difference |",
-             "|---------|------------------------:|-------------------------:|-----------:|"]
+    lines = ["| Program | Branch in ID (measured) | Branch in EX (estimated) | EX needs more cycles | ID saves |",
+             "|---------|------------------------:|-------------------------:|---------------------:|---------:|"]
     for label, t in entries(rows, 0, 0):
         ex = t["cycles"] - t["branch_stall"] + t["flush"]
         lines.append(f"| {label} | {t['cycles']:,} | {ex:,} | "
-                     f"{100 * (ex - t['cycles']) / t['cycles']:+.1f} % |")
+                     f"{100 * (ex - t['cycles']) / t['cycles']:+.1f} % of ID | "
+                     f"{100 * (ex - t['cycles']) / ex:+.1f} % of EX |")
     return "\n".join(lines)
-
-
-def accounting(rows):
-    rest = [r["cycles"] - r["instret"] - sum(r[g] for g in GROUPS) for r in rows]
-    return min(rest), max(rest)
 
 
 # ------------------------------------------------------------------ charts
@@ -146,7 +172,7 @@ def chart_breakdown(rows, path):
 
     # legend (one row, above the plot)
     lx = 20
-    for key, name in [("base", "1 per instruction")] + [(g, GROUP_NAMES[g]) for g in GROUPS[:3]]:
+    for key, name in [("base", "1 per instruction")] + [(g, GROUP_NAMES[g]) for g in LOST]:
         d.rect(lx, 62, 12, 12, COLORS[key], COLORS[key], 0, rx=2)
         d.text(lx + 18, 68, name, 12, anchor="start", color=TEXT)
         lx += 34 + len(name) * 6.6
@@ -165,7 +191,7 @@ def chart_breakdown(rows, path):
     for k, (label, t) in enumerate(data):
         y = top + k * (bar_h + gap)
         n = t["instret"]
-        parts = [("base", 1 + FILL * t["runs"] / n)] + [(g, t[g] / n) for g in GROUPS[:3]]
+        parts = [("base", 1 + t["fill"] / n)] + [(g, t[g] / n) for g in LOST]
         x = xpos(0)
         for key, v in parts:
             w = v / xmax * plot_w
@@ -247,12 +273,22 @@ def main():
     args = ap.parse_args()
 
     rows = load(args.csv)
-    lo, hi = accounting(rows)
+    problems = check(rows)
+    if problems:
+        print("The performance data is not usable:")
+        for p in problems[:20]:
+            print("  " + p)
+        if len(problems) > 20:
+            print(f"  ... and {len(problems) - 20} more")
+        return 1
+    configs = sorted({(r["imem_wait"], r["dmem_wait"]) for r in rows})
+    programs = len({(r["suite"], r["program"]) for r in rows})
     waits = [(0, 0), (1, 0), (2, 0), (3, 0), (0, 1), (0, 2), (0, 3), (1, 1), (2, 2), (3, 3)]
 
     report = "\n\n".join([
-        f"Runs in the CSV: {len(rows)}. Cycle accounting check: cycles - instructions - lost "
-        f"cycles = {lo} .. {hi} for every run (the pipeline fill).",
+        f"Checked: {len(rows)} runs ({programs} programs x {len(configs)} wait-state settings), all "
+        f"passed; every program finishes the same number of instructions under every setting; "
+        f"the cycle groups add up for every run.",
         "### CPI without wait states\n\n" + table_cpi(rows),
         "### CPI split into its parts\n\n" + table_cpi_parts(rows),
         "### CPI against wait states (instruction / data memory)\n\n" + table_waits(rows, waits),
@@ -266,7 +302,8 @@ def main():
         chart_breakdown(rows, os.path.join(args.images, "perf_cpi_breakdown.svg"))
         chart_waits(rows, os.path.join(args.images, "perf_wait_states.svg"))
         print(f"\nCharts written to {args.images}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

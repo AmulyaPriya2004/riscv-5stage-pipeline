@@ -8,7 +8,9 @@
 #   make random             random self-checking programs
 #   make test               directed + compliance + random
 #   make sweep              all programs with 6 different wait-state settings
-#   make regress            lint + unit + sweep (everything)
+#   make reset-test         directed + compliance programs with a reset in the middle
+#   make negative           programs that must FAIL (checks the test flow itself)
+#   make regress            lint + unit + sweep + reset-test + negative
 #   make lint               Verilator lint
 #
 # Debugging one program:
@@ -58,6 +60,13 @@ COMPLIANCE = simple add addi and andi auipc beq bge bgeu blt bltu bne jal jalr \
 
 C_PROGS = hello c_test
 
+# programs that must fail, see tests/negative/README.md
+NEG_C   = fake_pass wrong_output extra_output
+NEG_ASM = tohost_byte timeout
+
+# cycle after which make reset-test resets the core again
+RESET_POINTS = 3 7 13 29 41 97
+
 SEEDS ?= $(shell seq 1 20)
 
 # wait-state settings: <imem>_<dmem>
@@ -82,15 +91,15 @@ RISCV_TESTS ?= riscv-tests
 
 PROG ?= tests/directed/hex/fib_test.hex
 
-.PHONY: all unit directed compliance random c hello test sweep regress perf lint run wave \
-        verilator synth synth-xilinx hex compliance-hex random-hex c-hex clean
+.PHONY: all unit directed compliance random c hello test sweep reset-test negative regress perf lint run wave \
+        verilator synth synth-xilinx hex compliance-hex random-hex c-hex negative-hex clean
 .SECONDARY:
 
 all: unit test
 
 # ------------------------------------------------------------ simulators
 
-build build/unit build/directed build/rt build/random build/c:
+build build/unit build/directed build/rt build/random build/c build/negative:
 	mkdir -p $@
 
 # build/sim_w2_3 = imem 2 wait states, dmem 3 wait states
@@ -137,10 +146,25 @@ test: $(addprefix build/sim_w,$(CONFIGS))
 sweep: $(addprefix build/sim_w,$(SWEEP_CONFIGS))
 	$(RUN) $(addprefix --sim ,$^) $(SUITES)
 
-regress: lint unit sweep
+reset-test: build/sim_w0_0 build/sim_w2_3
+	@for n in $(RESET_POINTS); do \
+	  printf "reset after %3s cycles: " $$n; \
+	  $(RUN) --plusargs "+RESET_AT=$$n" --sim build/sim_w0_0 --sim build/sim_w2_3 \
+	         tests/directed/hex tests/riscv-tests/hex > build/reset_$$n.log || \
+	    { echo; tail -20 build/reset_$$n.log; exit 1; }; \
+	  tail -1 build/reset_$$n.log; \
+	done
+
+negative: build/sim_w0_0 build/sim_w2_3
+	$(RUN) --expect-fail --plusargs "+MAX_CYCLES=2000" --sim build/sim_w0_0 --sim build/sim_w2_3 \
+		tests/negative/hex
+
+regress: lint unit sweep reset-test negative
 
 perf: $(addprefix build/sim_w,$(PERF_CONFIGS))
-	$(RUN) $(addprefix --sim ,$^) --csv build/perf.csv $(SUITES) | tail -1
+	$(RUN) $(addprefix --sim ,$^) --csv build/perf.csv $(SUITES) > build/perf_runs.log || \
+		{ tail -30 build/perf_runs.log; exit 1; }
+	@tail -1 build/perf_runs.log
 	python3 scripts/perf_report.py build/perf.csv --images docs/images -o build/perf_report.md
 
 lint:
@@ -225,6 +249,17 @@ build/c/%.elf: tests/c/%.c tests/c/crt0.S tests/c/console.c tests/c/console.h te
 
 tests/c/hex/%.hex: build/c/%.elf
 	$(call elf2hex,$<,tests/c/hex/$*)
+
+negative-hex: $(patsubst %,tests/negative/hex/%.hex,$(NEG_C) $(NEG_ASM))
+
+build/negative/%.elf: tests/negative/%.c tests/c/crt0.S tests/c/console.c tests/c/console.h tests/c/link.ld | build/negative
+	$(CC) $(C_CFLAGS) -Itests/c -o $@ tests/c/crt0.S tests/c/console.c $< -lgcc
+
+build/negative/%.elf: tests/negative/%.S tests/link.ld | build/negative
+	$(CC) $(CFLAGS) -o $@ $<
+
+tests/negative/hex/%.hex: build/negative/%.elf
+	$(call elf2hex,$<,tests/negative/hex/$*)
 
 clean:
 	rm -rf build

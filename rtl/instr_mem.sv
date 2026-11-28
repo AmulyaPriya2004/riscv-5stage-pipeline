@@ -3,7 +3,9 @@
 // Protocol (same for data memory):
 //  - the core raises req and keeps addr stable until ready is high
 //  - ready goes high WAIT_STATES cycles after req goes high
-//  - rdata is valid in the cycle where ready is high
+//  - rdata is valid in the cycle where ready is high (the model returns
+//    garbage in every other cycle, so a core that reads too early or too
+//    late is caught by the tests)
 //
 // With WAIT_STATES = 0 the memory answers in the same cycle.
 // The contents are loaded by the testbench with $readmemh.
@@ -28,17 +30,17 @@ module instr_mem #(
   /* verilator lint_off UNDRIVEN */
   logic [31:0] mem [0:DEPTH-1];      // filled by the testbench
   /* verilator lint_on UNDRIVEN */
-  logic [7:0]  wait_count;
+  int          wait_count;
 
   // count the cycles a request has been waiting
   always_ff @(posedge clk) begin
     if (rst || !req || ready)
-      wait_count <= 8'd0;
+      wait_count <= 0;
     else
-      wait_count <= wait_count + 8'd1;
+      wait_count <= wait_count + 1;
   end
 
-  assign ready = req && (wait_count == WAIT_STATES[7:0]);
-  assign rdata = mem[addr[AW+1:2]];
+  assign ready = req && (wait_count == WAIT_STATES);
+  assign rdata = ready ? mem[addr[AW+1:2]] : 32'hBADBAD00;
 
 endmodule

@@ -637,10 +637,10 @@ def verification():
     d.text(910, 105, "tb_top", 15, weight="bold")
     d.box(785, 125, 250, 70, "riscv_top (DUT)", "#ffffff", DATA, size=13,
           sub="core + instr_mem + data_mem\nIMEM_WAIT / DMEM_WAIT")
-    checks = [("TOHOST monitor: pass / fail", STAGE["WB"]),
-              ("memory protocol checker", (UNIT_FILL, UNIT_LINE)),
-              ("x0 checker, console 0xFF8", (UNIT_FILL, UNIT_LINE)),
-              ("hazard counters (+STATS)", STAGE["EX"])]
+    checks = [("TOHOST: result when the store retires", STAGE["WB"]),
+              ("memory protocol + reset checks", (UNIT_FILL, UNIT_LINE)),
+              ("x0, byte enables, valid bits", (UNIT_FILL, UNIT_LINE)),
+              ("PERF + hazard counters", STAGE["EX"])]
     for k, (label, (f, l)) in enumerate(checks):
         d.box(785, 210 + k * 46, 250, 36, label, f, l, size=12, weight="normal")
     d.line([(710, 220), (760, 220)], DATA, 2)
@@ -649,7 +649,7 @@ def verification():
           sub="6 wait-state builds\n(0/0 1/0 0/1 1/1 2/3 3/1)\nruns in parallel")
     d.line([(1060, 167), (1110, 167)], DATA, 2)
     d.box(1110, 260, 175, 95, "Summary", STAGE["IF"][0], STAGE["IF"][1], size=14,
-          sub="pass / fail per suite\nhazard coverage\n408 runs")
+          sub="exactly one result line\nconsole compared byte for byte\n+ reset and negative tests")
     d.line([(1197, 215), (1197, 260)], DATA, 2)
 
     d.text(420, 400, "make test  /  make sweep  /  make regress", 13, color=FORWARD, weight="bold")
@@ -675,7 +675,7 @@ def verification():
     d.text(35, 600, "Directed corner cases + random inputs against reference models  "
            "(about 55,000 checks).", 12, anchor="start", color="#444444")
     d.box(1085, 532, 195, 60, "Mutation check", "#ffebee", HAZARD, size=13,
-          sub="12 injected bugs, all caught")
+          sub="19 injected bugs, all caught")
     d.save(os.path.join(OUT, "verification_flow.svg"))
 
 

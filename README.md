@@ -48,9 +48,10 @@ The core counts finished instructions, so the testbench reports the CPI of every
 | recursive Fibonacci | 1.53 |
 | rv32ui compliance tests | 1.16 |
 
-Taken branches and jumps cost the most in compiled code, and a slow instruction memory multiplies
-the CPI while a slow data memory adds little. Deciding branches in ID instead of EX saves 7-10 % of
-the cycles in C code. Details: [docs/performance.md](docs/performance.md).
+Taken branches and jumps cost the most in compiled code. Each instruction-memory wait state adds
+about one cycle per instruction, while a slow data memory adds little. Deciding branches in ID
+instead of EX saves an estimated 8.7 % of the cycles of `c_test` (estimate from the counters; it
+does not help the compliance tests). Details: [docs/performance.md](docs/performance.md).
 
 ![Where the cycles go](docs/images/perf_cpi_breakdown.svg)
 
@@ -76,7 +77,7 @@ to rebuild them.
 ```sh
 make hello      # Hello World, written in C, running on the core
 make            # unit tests + all programs
-make regress    # lint + unit tests + all programs with 6 wait-state settings
+make regress    # lint + unit tests + all programs (6 wait-state settings) + reset and negative tests
 make run PROG=tests/directed/hex/fib_test.hex    # one program with a register-write trace
 make wave PROG=tests/directed/hex/fib_test.hex   # waveform in build/wave.vcd
 make verilator  # all programs on Verilator as a second simulator
@@ -85,16 +86,21 @@ make synth      # Yosys synthesis of the core (pip install yowasp-yosys)
 
 Step-by-step instructions are in [docs/simulation_and_implementation.md](docs/simulation_and_implementation.md).
 
-Result of `make regress`:
+Results:
 
-| Level | Tests | Result |
-|-------|-------|--------|
-| Lint | `verilator --lint-only -Wall` | clean |
-| Unit | 11 testbenches, about 55,000 checks | all pass |
-| Programs | 8 directed + 38 rv32ui compliance + 20 random + 2 C, each with 6 wait-state settings | 408 / 408 pass |
-| Mutation check | 12 bugs put into the RTL on purpose | all caught |
-| Second simulator | all programs on Verilator, 2 wait-state settings | 136 / 136 pass, same cycle counts as Icarus |
-| Synthesis (Yosys) | `riscv_core`, Xilinx 7-series mapping | about 2,310 LUTs, 1,469 flip-flops, no latches |
+| Check | Command | Result |
+|-------|---------|--------|
+| Lint | `make lint` | `verilator --lint-only -Wall` clean |
+| Unit tests | `make unit` | 11 testbenches, about 55,000 checks, all pass |
+| Programs | `make sweep` | 8 directed + 38 rv32ui compliance + 20 random + 2 C programs, each with 6 wait-state settings: 408 / 408 pass |
+| Reset in the middle | `make reset-test` | directed + compliance programs, 6 reset points, 2 wait-state settings: 552 / 552 pass |
+| Test flow | `make negative` | 5 programs that must fail (fake PASS, wrong or extra output, ...): all fail |
+| Second simulator | `make verilator` | 136 / 136 pass, the same numbers as Icarus |
+| Performance | `make perf` | 1,088 runs, all checks of the measurement pass |
+| Synthesis (Yosys) | `make synth-xilinx` | `riscv_core`: about 2,390 LUTs, 1,502 flip-flops, no latches |
+| Mutation check | by hand, see [verification](docs/verification.md) | 19 bugs put into the RTL on purpose: all caught |
+
+`make regress` runs the first five rows.
 
 ## Project layout
 
@@ -106,6 +112,7 @@ tests/directed/       hand-written assembly tests (hex/ = built programs)
 tests/riscv-tests/    official rv32ui compliance tests (built), our env header, license
 tests/random/         generated random tests (hex/ = built programs)
 tests/c/              C programs (Hello World, c_test), crt0.S, printf, linker script
+tests/negative/       programs that must fail (checks of the test flow)
 tests/link.ld         memory map for all programs
 scripts/              run_tests.py, gen_random_test.py, bin2hex.py
 docs/                 documentation; docs/diagrams/make_diagrams.py draws docs/images/*.svg

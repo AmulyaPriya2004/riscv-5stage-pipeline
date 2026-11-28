@@ -1,6 +1,6 @@
-// Memory model tests: request/ready timing for 0 and 3 wait states,
-// read data, byte-enable writes, and that a write only happens in the
-// ready cycle.
+// Memory model tests: request/ready timing for 0, 3 and 256 wait states,
+// read data (and garbage outside the ready cycle), byte-enable writes, and
+// that a write only happens in the ready cycle.
 
 module tb_memory;
 
@@ -27,6 +27,15 @@ module tb_memory;
 
   instr_mem #(.DEPTH(1024), .WAIT_STATES(3)) u_imem3 (
     .clk(clk), .rst(rst), .req(i3_req), .addr(i3_addr), .rdata(i3_rdata), .ready(i3_ready)
+  );
+
+  // instruction memory, 256 wait states (more than 8 bits, used to wrap to 0)
+  logic        i256_req = 0;
+  logic [31:0] i256_rdata;
+  logic        i256_ready;
+
+  instr_mem #(.DEPTH(1024), .WAIT_STATES(256)) u_imem256 (
+    .clk(clk), .rst(rst), .req(i256_req), .addr(32'h0000_0010), .rdata(i256_rdata), .ready(i256_ready)
   );
 
   // data memory, 2 wait states
@@ -73,6 +82,7 @@ module tb_memory;
     for (int i = 0; i < 1024; i++) begin
       u_imem0.mem[i] = 32'h1000_0000 + i;
       u_imem3.mem[i] = 32'h3000_0000 + i;
+      u_imem256.mem[i] = 32'h2560_0000 + i;
       u_dmem.mem[i]  = 32'h0;
     end
 
@@ -124,6 +134,29 @@ module tb_memory;
     expect_eq("imem3 rdata 2", i3_rdata, 32'h3000_0003);
     @(negedge clk);
     i3_req = 0;
+
+    // ---- rdata is only valid in the ready cycle ----
+    @(negedge clk);
+    i3_req = 1; i3_addr = 32'h0000_0008;
+    #1;
+    expect_eq("imem3 rdata garbage while waiting", i3_rdata, 32'hBADBAD00);
+    repeat (3) @(negedge clk);
+    #1;
+    expect_eq("imem3 rdata valid when ready", i3_rdata, 32'h3000_0002);
+    @(negedge clk);
+    i3_req = 0;
+
+    // ---- instruction memory, 256 wait states ----
+    @(negedge clk);
+    i256_req = 1;
+    repeat (255) @(negedge clk);
+    #1;
+    expect_eq("imem256 not ready after 255 cycles", i256_ready, 0);
+    @(negedge clk);
+    #1;
+    expect_eq("imem256 ready after 256 cycles", i256_ready, 1);
+    @(negedge clk);
+    i256_req = 0;
 
     // ---- data memory, 2 wait states ----
     data_access(1, 4'b1111, 32'h0000_0100, 32'h11223344, waited, rd);

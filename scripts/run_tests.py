@@ -4,19 +4,25 @@
 #   run_tests.py --sim build/sim_w0_0 --sim build/sim_w2_3 tests/directed/hex tests/random/hex
 #
 # Every <name>.hex is loaded into instruction memory. If <name>.data.hex
-# exists it is loaded into data memory. The hazard counters printed by the
-# testbench (+STATS) are added up over all runs, so you can see that every
-# forwarding path, stall and flush was really used.
+# exists it is loaded into data memory.
+#
+# A run passes only if all of these hold:
+#   - the simulator exits normally
+#   - its output has exactly one result line, and it starts with PASS
+#   - the console output (written to its own file, so a program cannot fake
+#     the result line) is exactly <name>.expected (next to the hex folder),
+#     or empty if there is no such file
 #
 # A simulator can be an Icarus build (run with vvp) or a Verilator binary
 # (run directly).
 #
-# If a program has an expected-output file (<name>.expected next to the hex
-# folder, used by the C programs), every line in it must appear in the
-# simulator output exactly as often as in the file.
+#   --plusargs "+RESET_AT=20"  extra options for every run
+#   --expect-fail              the programs are meant to FAIL (tests of the test flow)
+#   --csv FILE                 write the PERF numbers of every run to a CSV file
+#                              (used by scripts/perf_report.py)
 #
-# --csv FILE writes cycles, instructions, CPI and the lost-cycle groups of
-# every run to a CSV file (used by scripts/perf_report.py).
+# The hazard counters printed by the testbench (+STATS) are added up over all
+# runs, so you can see that every forwarding path, stall and flush was used.
 
 import argparse
 import csv
@@ -25,6 +31,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 COUNTERS = [
@@ -39,6 +46,8 @@ COUNTERS = [
     ("dmem_wait",    "data memory wait cycles"),
 ]
 
+PERF_FIELDS = ["cycles", "instret", "cpi", "fill", "load_use", "branch_stall", "flush", "mem_freeze"]
+
 
 def find_programs(paths):
     programs = []
@@ -51,49 +60,78 @@ def find_programs(paths):
     return programs
 
 
-def run_one(sim, program):
+def expected_file(program):
+    name = os.path.basename(program)[:-len(".hex")]
+    return os.path.join(os.path.dirname(os.path.dirname(program)), name + ".expected")
+
+
+def run_one(sim, program, plusargs):
     with open(sim, "rb") as f:
         is_vvp = f.read(2) == b"#!"         # Icarus output starts with "#! .../vvp"
-    cmd = (["vvp", "-n", sim] if is_vvp else [sim]) + [f"+HEX={program}", "+STATS"]
+
+    fd, console = tempfile.mkstemp(prefix="console_", suffix=".txt")
+    os.close(fd)
+    cmd = (["vvp", "-n", sim] if is_vvp else [sim]) + \
+          [f"+HEX={program}", f"+CONSOLE={console}", "+STATS"] + plusargs
     data = program[:-len(".hex")] + ".data.hex"
     if os.path.exists(data):
         cmd.append(f"+DHEX={data}")
-    try:
-        out = subprocess.run(cmd, capture_output=True, text=True, timeout=900).stdout
-    except subprocess.TimeoutExpired:
-        out = ""
 
-    result = next((l for l in out.splitlines() if l.startswith(("PASS", "FAIL"))), None)
-    if result is None:
-        result = f"FAIL  {program}  (simulator gave no result)"
-    expected = os.path.join(os.path.dirname(os.path.dirname(program)),
-                            os.path.basename(program)[:-len(".hex")] + ".expected")
-    if os.path.exists(expected) and result.startswith("PASS"):
-        lines = out.splitlines()
-        want = open(expected).read().splitlines()
-        wrong = [w for w in set(want) if lines.count(w) != want.count(w)]
-        if wrong:
-            result = result.replace("PASS", "FAIL", 1) + f"  [output differs: {wrong[0]!r}]"
-    checker_errors = sum(1 for l in out.splitlines() if l.startswith("ERROR"))
-    if checker_errors:
-        result = result.replace("PASS", "FAIL", 1) + f"  [{checker_errors} checker errors]"
-    stats = {}
-    perf = {}
-    for line in out.splitlines():
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+        out, code = proc.stdout, proc.returncode
+    except subprocess.TimeoutExpired:
+        out, code = "", -1
+    with open(console, "rb") as f:
+        printed = f.read()
+    os.remove(console)
+
+    # --- verdict ---
+    lines = out.splitlines()
+    results = [l for l in lines if l.startswith(("PASS", "FAIL"))]
+    problems = []
+    if code != 0:
+        problems.append(f"simulator exit code {code}")
+    if len(results) != 1:
+        problems.append(f"{len(results)} result lines instead of 1")
+    result = results[0] if results else f"FAIL  {program}"
+    passed = result.startswith("PASS") and not problems
+
+    exp = expected_file(program)
+    want = open(exp, "rb").read() if os.path.exists(exp) else b""
+    if printed != want:
+        passed = False
+        problems.append("console output differs from " +
+                        (os.path.basename(exp) if want else "empty (no .expected file)"))
+
+    if problems:
+        result = result.replace("PASS", "FAIL", 1) + "  [" + "; ".join(problems) + "]"
+    checker_errors = sum(1 for l in lines if l.startswith("ERROR"))
+    if checker_errors and "checker errors" not in result:
+        result += f"  [{checker_errors} checker error lines]"
+
+    # --- numbers ---
+    stats, perf = {}, {}
+    for line in lines:
         if line.startswith("STATS"):
             stats = {k: int(v) for k, v in re.findall(r"(\w+)=(\d+)", line)}
         if line.startswith("PERF"):
             perf = {k: v for k, v in re.findall(r"(\w+)=([\d.]+)", line)}
     waits = re.search(r"imem wait (\d+), dmem wait (\d+)", result)
-    if waits and perf:
+    if waits:
         perf["imem_wait"], perf["dmem_wait"] = waits.group(1), waits.group(2)
-    return sim, program, result.startswith("PASS"), result, stats, perf
+    perf["result"] = "PASS" if passed else "FAIL"
+    return sim, program, passed, result, stats, perf
 
 
 def main():
     parser = argparse.ArgumentParser(description="run test programs on the core")
-    parser.add_argument("--sim", action="append", required=True, help="compiled simulator (can be given more than once)")
+    parser.add_argument("--sim", action="append", required=True,
+                        help="compiled simulator (can be given more than once)")
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
+    parser.add_argument("--plusargs", default="", help="extra options for every run")
+    parser.add_argument("--expect-fail", action="store_true",
+                        help="the programs are meant to fail (tests of the test flow)")
     parser.add_argument("-v", "--verbose", action="store_true", help="print every result")
     parser.add_argument("--csv", help="write performance numbers of every run to this file")
     parser.add_argument("paths", nargs="+", help="hex files or folders with hex files")
@@ -103,20 +141,22 @@ def main():
     if not programs:
         print("no programs found")
         return 1
+    plusargs = args.plusargs.split()
 
     jobs = [(s, p) for s in args.sim for p in programs]
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        results = list(pool.map(lambda j: run_one(*j), jobs))
+        results = list(pool.map(lambda j: run_one(j[0], j[1], plusargs), jobs))
 
     # ---- results ----
     suites = {}
     failed = []
     totals = {name: 0 for name, _ in COUNTERS}
-    for sim, program, ok, line, stats, perf in results:
+    for sim, program, passed, line, stats, perf in results:
+        ok = (not passed) if args.expect_fail else passed
         suite = os.path.dirname(os.path.dirname(program)) or os.path.dirname(program)
         key = (suite, os.path.basename(sim))
-        passed, total = suites.get(key, (0, 0))
-        suites[key] = (passed + ok, total + 1)
+        good, total = suites.get(key, (0, 0))
+        suites[key] = (good + ok, total + 1)
         if not ok:
             failed.append(f"{os.path.basename(sim):12s} {line}")
         if args.verbose:
@@ -125,27 +165,26 @@ def main():
             totals[name] += stats.get(name, 0)
 
     print()
-    print(f"{'suite':28s} {'simulator':14s} {'passed':>10s}")
+    word = "failed as expected" if args.expect_fail else "passed"
+    print(f"{'suite':28s} {'simulator':14s} {word:>10s}")
     print("-" * 54)
-    for (suite, sim), (passed, total) in sorted(suites.items()):
-        mark = "" if passed == total else "   <-- FAIL"
-        print(f"{suite:28s} {sim:14s} {passed:>4d} / {total:<4d}{mark}")
+    for (suite, sim), (good, total) in sorted(suites.items()):
+        mark = "" if good == total else "   <-- FAIL"
+        print(f"{suite:28s} {sim:14s} {good:>4d} / {total:<4d}{mark}")
 
-    print()
-    print("Hazard coverage (summed over all runs):")
-    for name, text in COUNTERS:
-        note = "" if totals[name] > 0 else "   <-- never happened"
-        print(f"  {text:34s} {totals[name]:>10d}{note}")
+    if not args.expect_fail:
+        print()
+        print("Hazard coverage (summed over all runs):")
+        for name, text in COUNTERS:
+            note = "" if totals[name] > 0 else "   <-- never happened"
+            print(f"  {text:34s} {totals[name]:>10d}{note}")
 
     if args.csv:
-        fields = ["suite", "program", "simulator", "imem_wait", "dmem_wait", "cycles", "instret",
-                  "cpi", "load_use", "branch_stall", "flush", "mem_freeze"]
+        fields = ["suite", "program", "simulator", "result", "imem_wait", "dmem_wait"] + PERF_FIELDS
         with open(args.csv, "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=fields)
             w.writeheader()
-            for sim, program, ok, line, stats, perf in results:
-                if not perf:
-                    continue
+            for sim, program, passed, line, stats, perf in results:
                 row = {k: perf.get(k, "") for k in fields}
                 row["suite"] = os.path.basename(os.path.dirname(os.path.dirname(program)))
                 row["program"] = os.path.basename(program)[:-len(".hex")]
@@ -155,11 +194,12 @@ def main():
 
     print()
     if failed:
-        print(f"{len(failed)} of {len(results)} runs FAILED:")
+        what = "did not fail" if args.expect_fail else "FAILED"
+        print(f"{len(failed)} of {len(results)} runs {what}:")
         for f in failed:
             print("  " + f)
         return 1
-    print(f"All {len(results)} runs passed.")
+    print(f"All {len(results)} runs {'failed as expected' if args.expect_fail else 'passed'}.")
     return 0
 
 
